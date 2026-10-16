@@ -1,0 +1,10 @@
+{
+  "name": "banco-lab-mysql-skill",
+  "private": true,
+  "type": "module",
+  "description": "Dependências do script de consulta somente-leitura ao MySQL de backup do laboratório (apLIS). Não é um projeto publicável — só existe para o script scripts/query.mjs ter mysql2/dotenv disponíveis independente do cwd de onde a skill é chamada.",
+  "dependencies": {
+    "dotenv": "^17.4.2",
+    "mysql2": "^3.23.1"
+  }
+}

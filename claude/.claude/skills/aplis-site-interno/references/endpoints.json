@@ -1,0 +1,780 @@
+{
+ "pesquisa-ajax": [
+  "dtaAtual",
+  "examesAnteriores",
+  "getExameAnterior",
+  "getObservacao",
+  "getSumario",
+  "historico",
+  "historicoAmostra",
+  "historicoBloco",
+  "historicoFrasco",
+  "historicoLamina",
+  "historicoLaudo",
+  "pesquisar"
+ ],
+ "micro-ajax": [
+  "pesquisaDiagnostico",
+  "pesquisaObsPadrao",
+  "salvarSumario"
+ ],
+ "radar-ajax": [
+  "atualizarUsuarioEstacao",
+  "listarEstacoesUsuario",
+  "salvarIdEstacao"
+ ],
+ "unidade-ajax": [
+  "atualizar"
+ ],
+ "laudo": [
+  "baixar",
+  "jpeg",
+  "validar"
+ ],
+ "urllamina": [
+  "dados",
+  "salvar"
+ ],
+ "emaillaudo": [
+  "dadosEmail",
+  "enviar"
+ ],
+ "autocomplete": [
+  "anticorpo",
+  "anticorpoped",
+  "cbo",
+  "cep",
+  "cidade",
+  "coloracao",
+  "coloracaoped",
+  "convenio",
+  "convenioinativo",
+  "diagnostico",
+  "eventofat",
+  "exame",
+  "exameinativo",
+  "fonte",
+  "instituicao",
+  "laboratorio",
+  "laudoDadosCli",
+  "laudoMacro",
+  "local",
+  "localinativo",
+  "mapeamento",
+  "material",
+  "medico",
+  "motivoglosa",
+  "obspadrao",
+  "paciente",
+  "patologista",
+  "plano",
+  "procedimento",
+  "setor",
+  "tabelacodigo",
+  "testeativo",
+  "tipotarefa",
+  "topografia",
+  "unidade",
+  "usuario"
+ ],
+ "admissao-ajax": [
+  "autorizacaoCancelar",
+  "autorizacaoEnviarToken",
+  "autorizacaoPedido",
+  "autorizacaoSolicitar",
+  "autorizacaoVerificar",
+  "cancelarRPS",
+  "cobrancaExcluir",
+  "cobrancaSalvar",
+  "contatoMed",
+  "dadosCampoTopo",
+  "dadosEmail",
+  "dadosEspecialidade",
+  "dadosExpedicao",
+  "dadosPaciente",
+  "dadosRequisicao",
+  "dadosResponsavel",
+  "dadosSaidaAmostra",
+  "dadosTomador",
+  "dadosUrgente",
+  "desbloquearFaturamento",
+  "detalheExame",
+  "entregarLote",
+  "enviarProtocolo",
+  "exameCampos",
+  "excluirExpedicao",
+  "excluirRequisicao",
+  "expInstEndereco",
+  "expMedEndereco",
+  "fontePagadora",
+  "gerarNF",
+  "getEspecialidade",
+  "getLote",
+  "imprimirLote",
+  "listFontePagadora",
+  "listMaterial",
+  "listarCorrelaciona",
+  "listarExpedicao",
+  "listarLote",
+  "monitor",
+  "observacaoCadastro",
+  "orcamentoConvenio",
+  "orcamentoLaboratorio",
+  "orcamentoLocal",
+  "orcamentoMedico",
+  "orcamentoProcedimento",
+  "orcamentoTabela",
+  "pagtoExcluir",
+  "pagtoSalvar",
+  "pesqReqsRPS",
+  "possuiImagem",
+  "protocolo",
+  "reativarRPS",
+  "receberLote",
+  "reciboCancelar",
+  "reciboDados",
+  "reciboListar",
+  "reciboSalvar",
+  "rpsListar",
+  "salvar",
+  "salvarCorrelaciona",
+  "salvarCortesia",
+  "salvarEspecialidade",
+  "salvarExpedicao",
+  "salvarFaturamento",
+  "salvarLote",
+  "salvarRPS",
+  "salvarResponsavel",
+  "salvarUrgente",
+  "tabelaPreco",
+  "testeDetalhe",
+  "testesListar",
+  "urlNF",
+  "validaSaida",
+  "validarContatoPaciente"
+ ],
+ "imagem": [
+  "configTelaImagem",
+  "deleteImagem",
+  "downloadImagem",
+  "edicaoExcluir",
+  "edicaoSalvar",
+  "getRequisicao",
+  "girarImagem",
+  "inativarImagem",
+  "laminas",
+  "listarImagem",
+  "permissao",
+  "reativarImagem",
+  "salvarCamera",
+  "salvarImagem",
+  "salvarImagemLote"
+ ],
+ "dadosclinicos": [
+  "get",
+  "salvar"
+ ],
+ "client": [
+  "escanear",
+  "etiqueta"
+ ],
+ "ocr": [
+  "extrairDadosAdmissao"
+ ],
+ "audio": [
+  "downloadAudio",
+  "excluirAudio",
+  "listarAudio",
+  "salvarAudio"
+ ],
+ "situacao": [
+  "get",
+  "listarProblemas",
+  "salvar"
+ ],
+ "tarefas-ajax": [
+  "anxDownload",
+  "anxExcluir",
+  "anxSalvar",
+  "atender",
+  "finalizar",
+  "getDadosDialog",
+  "getTarefa",
+  "listarSetor",
+  "listarTarefa",
+  "listarTipo",
+  "salvar",
+  "salvarAprovacao",
+  "tarefasRequisicao",
+  "verificar"
+ ],
+ "procesp-ajax": [
+  "associaPedido",
+  "envioTerceirista",
+  "excluir",
+  "getEnvio",
+  "listByRequisicao",
+  "listEquipamentos",
+  "listPainel",
+  "listTerceirista",
+  "salvar",
+  "verificaRepeticao"
+ ],
+ "matexterno": [
+  "insereAmostra",
+  "salvar"
+ ],
+ "naoconf-ajax": [
+  "excluir",
+  "salvar"
+ ],
+ "coloracaoesp-ajax": [
+  "painel",
+  "salvar"
+ ],
+ "avalialamina": [
+  "salvarAvaliacao"
+ ],
+ "jkp": [
+  "jogar"
+ ],
+ "laminas-ajax": [
+  "getPainel",
+  "imprimirLamina",
+  "salvarLamina"
+ ],
+ "frascos-ajax": [
+  "imprimirFrasco",
+  "salvarFrasco"
+ ],
+ "contato-ajax": [
+  "anexoDownload",
+  "anexoExcluir",
+  "anexoSalvar",
+  "contatosRequisicao",
+  "dadosContato",
+  "dadosRequisicao",
+  "excluir",
+  "salvar"
+ ],
+ "arqpedido-ajax": [
+  "excluir",
+  "listByRequisicao",
+  "salvar"
+ ],
+ "retirada-ajax": [
+  "excluir",
+  "listSetor",
+  "salvar"
+ ],
+ "cobrancas": [
+  "salvar"
+ ],
+ "descricao": [
+  "pedido",
+  "salvar"
+ ],
+ "revisao": [
+  "listar",
+  "salvar"
+ ],
+ "pesqcep": [
+  "salvar"
+ ],
+ "diagnosticovoz": [
+  "pesquisarDiag",
+  "pesquisarNivel"
+ ],
+ "ocorrencia-ajax": [
+  "anxDownload",
+  "anxExcluir",
+  "anxSalvar",
+  "excluir",
+  "listOrigem",
+  "listSubtipo",
+  "salvar"
+ ],
+ "matconsumo": [
+  "salvar"
+ ],
+ "termo-ajax": [
+  "campos",
+  "excluir",
+  "historico",
+  "listar",
+  "revogar",
+  "salvar"
+ ],
+ "senha": [
+  "salvar"
+ ],
+ "logalteracao": [
+  "detalhe",
+  "listar",
+  "pesquisar"
+ ],
+ "bandeja": [
+  "getScanners",
+  "visualizarLam"
+ ],
+ "anotacao": [
+  "atualizar",
+  "carregar",
+  "excluir",
+  "salvar"
+ ],
+ "nps": [
+  "salvar"
+ ],
+ "cassete": [
+  "conferir",
+  "dados",
+  "imprimir"
+ ],
+ "faturamento-ajax": [
+  "alterarLote",
+  "alterarPreFatura",
+  "analiseAtualizar",
+  "analiseFatDownload",
+  "analiseFatZip",
+  "analisePrefaturaDownload",
+  "analisePrefaturaZip",
+  "associarRPS",
+  "atualizarReq",
+  "autorizacaoEnviar",
+  "autorizacaoListar",
+  "baixaNF",
+  "baixarLaudo",
+  "baixarLaudoArq",
+  "baixarPedido",
+  "baixarPedidoArq",
+  "cancelarNF",
+  "cancelarPreFatura",
+  "cancelarRPS",
+  "cutoffLaudoCsv",
+  "cutoffLaudoDownload",
+  "dadosEnvio",
+  "dadosFat",
+  "dadosPreFatura",
+  "dadosTomador",
+  "demonstrativo",
+  "demonstrativoGuias",
+  "demonstrativoListar",
+  "demonstrativoSalvarGuia",
+  "demonstrativoValidar",
+  "desbloquearFat",
+  "downloadPesq",
+  "downloadPesqRPS",
+  "downloadXml",
+  "downloadZip",
+  "excluirLote",
+  "excluirRequisicao",
+  "fatParticularDownload",
+  "fatParticularZip",
+  "gerarNF",
+  "getCronograma",
+  "getLote",
+  "getRPS",
+  "getRequisicao",
+  "imprimirLaudo",
+  "indicadoresFat",
+  "inserirRequisicao",
+  "ipeDownload",
+  "ipeZip",
+  "listarBaixa",
+  "listarLaudo",
+  "listarLote",
+  "listarRPS",
+  "listarRequisicao",
+  "localizarRequisicao",
+  "pagtoCartaoDownload",
+  "pagtoCartaoZip",
+  "painelFaturamento",
+  "painelGlosa",
+  "painelNF",
+  "pesqTomador",
+  "reativarRPS",
+  "recalcularRequisicao",
+  "recursoAlterar",
+  "recursoEnviar",
+  "recursoExcluir",
+  "recursoExcluirProc",
+  "recursoGuiaInteira",
+  "recursoInserirPro",
+  "recursoInserirReq",
+  "recursoListar",
+  "recursoListarProc",
+  "recursoListarReq",
+  "recursoSalvarProc",
+  "recursoXml",
+  "relatorioFatLoteDownload",
+  "relatorioFatLoteZip",
+  "salvarBaixa",
+  "salvarEnvio",
+  "salvarFat",
+  "salvarRPS",
+  "sespaDownload",
+  "sespaZip",
+  "siscanDownload",
+  "siscanZip",
+  "solicitaCancelarNF",
+  "solicitacaoGerar",
+  "susDownload",
+  "susZip",
+  "urlNF",
+  "urlXml",
+  "validaIntervalo",
+  "vencimentoRPS"
+ ],
+ "positivo": [
+  "download",
+  "zipCap",
+  "zipCit",
+  "zipPos"
+ ],
+ "retificacao": [
+  "download",
+  "zipRet"
+ ],
+ "retorno-laudo": [
+  "download",
+  "zipRla"
+ ],
+ "grafico": [
+  "dados"
+ ],
+ "captura": [
+  "download",
+  "zip"
+ ],
+ "frasco-genomica": [
+  "arquivoCsv",
+  "baixarArquivo"
+ ],
+ "frasco-captura": [
+  "arquivoCsv",
+  "baixarArquivo"
+ ],
+ "arquivo-pendente": [
+  "arquivoCsv",
+  "baixarArquivo"
+ ],
+ "concordancia": [
+  "download",
+  "zipCnc"
+ ],
+ "concordancia-diagnostica": [
+  "download",
+  "zipCcd"
+ ],
+ "painel": [
+  "pesquisar",
+  "status"
+ ],
+ "digital": [
+  "download",
+  "zipDig"
+ ],
+ "produtividade": [
+  "baixarArquivo",
+  "produtividadeCsv"
+ ],
+ "kappa": [
+  "download",
+  "zipKap"
+ ],
+ "relatorio-nps": [
+  "baixarArquivo",
+  "npsCsv"
+ ],
+ "controle-kit": [
+  "download"
+ ],
+ "slaentrega": [
+  "download",
+  "slaZip"
+ ],
+ "turnaround": [
+  "download",
+  "tatZip"
+ ],
+ "volexame": [
+  "dados"
+ ],
+ "paciente-ajax": [
+  "salvar"
+ ],
+ "contingenciamacro": [
+  "imprimir",
+  "salvar"
+ ],
+ "etqamostra": [
+  "salvar"
+ ],
+ "etqclientes": [
+  "salvar"
+ ],
+ "expurgo": [
+  "pesquisar",
+  "salvar"
+ ],
+ "impressaocassete": [
+  "salvar"
+ ],
+ "impressaolaudo": [
+  "baixarLaudo",
+  "baixarLaudoArq",
+  "imprimir",
+  "listarLaudo",
+  "pesquisar"
+ ],
+ "laudoimportado": [
+  "downloadImg",
+  "listarImg",
+  "pesquisar"
+ ],
+ "logsistema": [
+  "dwn",
+  "pesq",
+  "php",
+  "sql"
+ ],
+ "pedidomaterial": [
+  "alterarPedidos",
+  "excluir",
+  "get",
+  "listar",
+  "salvar"
+ ],
+ "pesquisaexame": [
+  "download",
+  "validar",
+  "zip"
+ ],
+ "baixabackup": [
+  "backupListar",
+  "baixarBackup"
+ ],
+ "publicarpt": [
+  "baixar",
+  "salvar"
+ ],
+ "unificarpac": [
+  "pesquisar",
+  "salvar"
+ ],
+ "informacaoexame": [
+  "exameDetalhe"
+ ],
+ "dasa": [
+  "enviarLaudo",
+  "pesquisar"
+ ],
+ "fortes": [
+  "exportar",
+  "exportardwn",
+  "pesquisar"
+ ],
+ "hapvida": [
+  "download",
+  "exportar",
+  "pesquisar"
+ ],
+ "intargos": [
+  "importar",
+  "lacendwn",
+  "lacenexp"
+ ],
+ "labalvaro": [
+  "importarLaudo",
+  "pesquisar",
+  "solicitarExame"
+ ],
+ "ipog": [
+  "atualizarRequisicao",
+  "concluirLaudo",
+  "importarLaudo",
+  "pesquisar",
+  "solicitarExame"
+ ],
+ "omie": [
+  "exportar",
+  "pesquisar"
+ ],
+ "syngoo": [
+  "enviarMsg",
+  "pesquisar"
+ ],
+ "esw": [
+  "exportar",
+  "pesquisar"
+ ],
+ "matrix": [
+  "enviarCobranca",
+  "enviarLaudo",
+  "obterLista",
+  "pesquisar"
+ ],
+ "pathoctrl": [
+  "download",
+  "exportar",
+  "importar",
+  "pesquisar"
+ ],
+ "pixeon": [
+  "exportar",
+  "pesquisar"
+ ],
+ "siscolo": [
+  "download",
+  "exportar",
+  "pesquisar"
+ ],
+ "sishosp": [
+  "enviarLaudo",
+  "pesquisar"
+ ],
+ "tasy": [
+  "atualizarFila",
+  "cancelarLaudos",
+  "enviarLaudo",
+  "enviarProcedimentos",
+  "listarErros",
+  "obterLista",
+  "obterSuspenso",
+  "pesquisar"
+ ],
+ "unimedrs": [
+  "enviarLaudo",
+  "listarErros",
+  "pesquisar"
+ ],
+ "imagepath": [
+  "deletarImagepath",
+  "pesquisar"
+ ],
+ "genesis": [
+  "enviarIntegracao",
+  "pesquisar"
+ ],
+ "sjc": [
+  "enviarLaudo",
+  "obterLista",
+  "pesquisar"
+ ],
+ "prevent": [
+  "enviarLaudo",
+  "obterLista",
+  "pesquisar"
+ ],
+ "noraybanks": [
+  "exportar",
+  "exportarZip",
+  "pesquisar"
+ ],
+ "hsvp": [
+  "enviarLaudo",
+  "pesquisar"
+ ],
+ "pathai": [
+  "enviarIntegracao",
+  "pesquisar"
+ ],
+ "salux": [
+  "enviarLaudos",
+  "importar",
+  "pesquisar"
+ ],
+ "captura-ajax": [
+  "atualizaCodBarra",
+  "dadosAliquotagem",
+  "dadosArquivo",
+  "dadosFrasco",
+  "dadosLamina",
+  "dadosLoteNovo",
+  "dadosRequisicao",
+  "dadosTopografia",
+  "excluirFrasco",
+  "excluirFrascoArq",
+  "excluirLote",
+  "excluirLoteArq",
+  "frascoGetStatus",
+  "frascoSalvarStatus",
+  "getKitLote",
+  "getLote",
+  "getLoteArq",
+  "importar",
+  "imprimirFrasco",
+  "imprimirLote",
+  "imprimirLoteArq",
+  "inserirFrascoAliq",
+  "inserirFrascos",
+  "liberar",
+  "listarLote",
+  "listarLoteArq",
+  "monitor",
+  "omitirListar",
+  "omitirSalvar",
+  "relatorioDwn",
+  "relatorioExp",
+  "salvarDataArq",
+  "salvarLote",
+  "salvarLoteArq",
+  "salvarReacao",
+  "salvarTopografia"
+ ],
+ "citologia-ajax": [
+  "abasExternas",
+  "dadosLamina",
+  "dadosLoteNovo",
+  "dadosRequisicao",
+  "excluirLamina",
+  "excluirLote",
+  "getLote",
+  "imprimirLamina",
+  "imprimirLote",
+  "inserirLamina",
+  "listarLote",
+  "monitor",
+  "salvarLote"
+ ],
+ "histo-ajax": [
+  "corEnviar",
+  "dadosBloco",
+  "dadosEtiqueta",
+  "dadosLoteNovo",
+  "excluirLote",
+  "getLote",
+  "graficos",
+  "imprimirFrasco",
+  "imprimirLamina",
+  "imprimirLote",
+  "listar",
+  "listarLote",
+  "monitor",
+  "monitorDetalhe",
+  "proSalvar",
+  "salvarLote",
+  "scaEnviar"
+ ],
+ "mobile-ajax": [
+  "alive"
+ ],
+ "imuno-ajax": [
+  "dadosBloco",
+  "dadosEtiqueta",
+  "dadosLoteNovo",
+  "excluirLote",
+  "getLote",
+  "graficos",
+  "imprimirLamina",
+  "imprimirLote",
+  "listar",
+  "listarLote",
+  "monitor",
+  "monitorDetalhe",
+  "reaEnviar",
+  "reaSalvar",
+  "salvarLote"
+ ]
+}

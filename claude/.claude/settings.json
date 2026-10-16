@@ -18,7 +18,6 @@
       "Bash(git reset --hard*)"
     ]
   },
-  "model": "sonnet",
   "statusLine": {
     "type": "command",
     "command": "bash ~/.claude/statusline.sh"
@@ -28,5 +27,6 @@
     "skill-creator@claude-plugins-official": true
   },
   "autoMemoryEnabled": false,
-  "theme": "dark"
+  "theme": "dark",
+  "agentPushNotifEnabled": true
 }
