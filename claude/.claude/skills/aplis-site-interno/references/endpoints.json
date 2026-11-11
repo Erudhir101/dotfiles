@@ -776,5 +776,11 @@
   "reaEnviar",
   "reaSalvar",
   "salvarLote"
+ ],
+ "cortesia": [
+  "-"
+ ],
+ "instituicao-ajax": [
+  "salvar"
  ]
 }

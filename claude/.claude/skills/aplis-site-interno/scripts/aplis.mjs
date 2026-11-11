@@ -34,6 +34,8 @@ const CAMINHOS = {
   'admissao-ajax': 'admissao',
   'paciente-ajax': 'cadastro',
   'paciente-detail': 'cadastro',
+  'instituicao-ajax': 'cadastro',
+  'instituicao-detail': 'cadastro',
   'faturamento-ajax': 'faturamento',
   'histo-ajax': 'histotecnica',
   'imuno-ajax': 'imuno',

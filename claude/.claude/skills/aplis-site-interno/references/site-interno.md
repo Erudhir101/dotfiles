@@ -11,7 +11,7 @@ e de testes somente-leitura.
 > e o uso deve ser combinado com o apLIS. Tudo que o backend usa daqui precisa ter
 > desligamento (ver `APLIS_WEB_IMAGENS`) e tratar qualquer falha como "sem dados".
 
-O catálogo completo (568 funções em 105 módulos, extraído dos JavaScripts do site) está
+O catálogo completo (570 funções em 107 módulos, extraído dos JavaScripts do site) está
 em [`apLIS_Site_Endpoints.json`](apLIS_Site_Endpoints.json), no formato
 `{ "<módulo>": ["<f>", ...] }` — cada função é chamada como `<módulo>.php?f=<f>`.
 
@@ -101,6 +101,20 @@ carrega ao abrir a requisição. Resposta `{sucesso, msg, dados:{…}}` com ~110
 | Correlação | `CorrelacaoGrupo`, `CorrelacaoReqs` |
 | Pagamento | `IdFormaPagamento`/`DesFormaPagamento`, `Pagamento` (`{Bloqueado, Particular, IdInstituicao, Lote, Tabela:{Nome, Procedimentos:[{IdCP, Codigo, Descricao, ValorTabela…}]}}`), `Recibo`, `RPS`, `FormaPagto` |
 | Outros | `Lote`, `CodPrioridade`/`DesPrioridade`, `Vip1/2/3`, `ExaAlvaro`, `Tipo`, `CampoTopo`, `AbaExterna` |
+
+Campos vistos no HAR de 09/11/2026 (requisição de teste; **valores quase todos vazios, então o
+significado vem do nome, não confirmado**):
+
+| Campo | Valor visto | Observação |
+|---|---|---|
+| `CRMUF2`, `CodConselho2` | `null` | Conselho/UF do médico participante (par de `CodMedico2`/`CRM2`) |
+| `CodPedidoProcEsp` | `null` | Código do pedido de procedimento especial (ligado a `PossuiProcEsp`) |
+| `DtaEmissaoPedido`, `DtaLiberacaoPedido` | `null` | Datas do pedido de procedimento especial |
+| `NaoCompLoc`, `NaoCompMed` | `0` | Flags numéricas "não compartilhar" local/médico (hipótese) |
+| `Vip2` / `Vip3` | `null` / `0` | `Vip2` pode vir `null`; `Vip3` vem numérico |
+| `Pagamento.ObrigaCobrancaMicro` | `"0"` (string) | Flag de cobrança obrigatória na microscopia |
+| `Pagamento.Sugestoes` | `[]` | Lista de sugestões de pagamento/procedimento; vazia na amostra |
+
 
 #### Comparação com as exportações em CSV do apLIS
 
@@ -207,6 +221,14 @@ endereço, telefone nem e-mail — para o cadastro completo, use o `paciente-det
 | `histotecnica/histo-ajax.php?f=graficos` | `DtaBase`, `IdUsuario` | `{Lista:[{DtaPrevistaOrd, DtaAtual, DtaPrevistaCli, CodPrioridade, Imuno, Atraso}], Hora, Mes, Media}` |
 | `imuno/imuno-ajax.php?f=graficos` | `DtaBase` | `{Lista, EquipDia, EquipMes, AnticorpoDia, AnticorpoMes}` |
 | `captura`, `citologia`, `histotecnica`, `imuno` → `*-ajax.php?f=listarLote` | `Pesquisa`, `Pagina`, `Ordenar` | `{QtdPaginas, Total, Lista:[{IdLote, DtaInicio, Processo/Tipo, Responsavel, QtdReq, QtdFra/QtdBlo/QtdLam}]}` |
+
+**`admissao/admissao-ajax.php?f=listarLote`** (HAR de 09/11/2026) — lotes de **admissão**
+(recebimento de material), diferente do `listarLote` do faturamento abaixo. `POST`
+`{Pesquisa, Pagina, Ordenar}` → `{QtdPaginas, Lista:[{IdLote, DtaInicio, DtaSaida,
+Responsavel, RespSaida, QtdReq, QtdFra, QtdSac, QtdBlo, QtdLam, QtdAmo}]}`. Vistos:
+`DtaSaida` = `DtaInicio` (mesmo minuto) nos lotes recentes; `RespSaida` = `null`;
+`Responsavel` é o login do cliente/usuário que criou o lote; as `Qtd*` vêm como string
+(`"3"`) exceto `QtdReq` (número). `QtdAmo` = amostras, `"0"` em todas as linhas vistas.
 
 ### Lotes de faturamento — `/areas/faturamento/faturamento-ajax.php` (HARs + teste ao vivo em 14/10/2026)
 
@@ -361,6 +383,123 @@ Aba Painel do `faturamento/inicio.php`. É o que a tela carrega logo depois do l
 - `radar/radar-ajax.php?f=listarEstacoesUsuario` — `{}` → `{sucesso, Ativo, Estacoes, Itens,
   Locais}`: estações do Radar do usuário. Veio vazio.
 
+### Orçamento e tabela de preço — `/areas/admissao/admissao-ajax.php` (HAR de 09/11/2026)
+
+Tela de orçamento da admissão. Todas são `POST`, só leitura (listam opções e preços).
+
+**Cascata do orçamento** — cada passo recebe os valores escolhidos nos anteriores e devolve
+`[{Id, Des}]` (um item `{Id:0, Des:""}` = "sem opção", seguir com `0`):
+
+| Ordem | Função | Parâmetros acumulados |
+|---|---|---|
+| 1 | `orcamentoConvenio` | `Fon` (id da fonte) |
+| 2 | `orcamentoLaboratorio` | `Fon`, `Con` |
+| 3 | `orcamentoLocal` | `Fon`, `Con`, `Lab` |
+| 4 | `orcamentoMedico` | `Fon`, `Con`, `Lab`, `Loc` |
+| 5 | `orcamentoTabela` | `Fon`, `Con`, `Lab`, `Loc`, `Med` |
+| 6 | `orcamentoProcedimento` | `Fon`, `Con`, `Lab`, `Loc`, `Med`, `Tab` |
+
+O passo 6 devolve `{Nome, Procedimentos:[{IdCP, Codigo, Apelido, Descricao, Valor,
+ValorFixo, ValorTabela, Porte, IdTeste, ValorUnitario}]}`. `Valor` vem como `"190.000"` e
+`ValorUnitario` como `"190,00"` (formato BR); `Valor:null` = procedimento sem preço na
+tabela. Exemplo observado: `Fon=1375` → convênios de campanha (Outubro Rosa/Novembro Azul) →
+`Tab=33` "TABELA DE CAMPANHAS"; `Fon=1102` → tabela `22` "PARTICULAR". A resposta pode passar
+de 50 KB (tabela "Patologia Clínica").
+
+- `tabelaPreco` — `{IdRequisicao}` → mesmo formato `{Nome, Procedimentos}`, com a tabela de
+  preços aplicável àquela requisição (a tela chama várias vezes seguidas; o resultado é igual).
+- `rpsListar` — `{IdReq}` → lista de RPS emitidos para a requisição (`[]` quando não há).
+- `/areas/admissao/cortesia.php` (sem `f`) — `{IdRequisicao}` → **HTML** do diálogo de
+  pedido de cortesia (campos `corSolicitante`, `corMotivo`, `corAutorizador`; `corMsg` avisa
+  quando não cabe, ex.: "só pode ser realizada em exames particulares"). Só abre o formulário;
+  o pedido em si é outra chamada (gravação — não usar). Chamar com `node $A admissao/cortesia - IdRequisicao=<id>`.
+- `tarefas-ajax.php?f=verificar&at=0` — confirmado de novo no HAR (polling a cada tela):
+  `{CodTarefa, IdEstacao}` → `{Tarefa:null, Quantidade:{NaoLida, Total}}`.
+
+### Cadastro da instituição e senha do Laudo Web — `/areas/cadastro/instituicao-*.php` (HAR de 11/11/2026)
+
+Tela Cadastro → Instituição (clínica/fonte pagadora). A troca de senha do usuário do
+**Laudo Web** de uma clínica não tem função própria: ela vai junto no salvamento do
+cadastro inteiro.
+
+- `instituicao-detail.php` (sem `f`, POST) — `{id}` (id da instituição) → **HTML** do
+  formulário (~37 KB). Leitura. Chamar com `node $A cadastro/instituicao-detail - id=<id>`.
+  Os campos vêm como `<input id="...">` com os mesmos nomes do `salvar` (`NomFantasia`,
+  `CNPJ`, `FontePagadora`, `Tiss*`…). Permissões da tela em `per_ins/per_web/per_exp/per_neg/per_fat/per_cep`.
+  Os usuários do Laudo Web ficam em `#tblLaudoWeb tbody tr`, com atributos
+  `idU` (id do usuário web), `idS` (setor), `cpf`, `cpfOriginal`, `justificativaCPF` e
+  `pwd=""` (a senha atual **nunca** vem); as colunas são Setor, Usuário, Solic., Liberado
+  (`✔`), Tab. Preço, Últ. Login, Resultados, Tela Inicial, Pesq. Exames, Fale Com Esp.,
+  Versão Faturamento.
+- `instituicao-ajax.php?f=salvar` (POST, **gravação**) — recebe o formulário inteiro
+  (113 campos no HAR), em grupos com notação de array:
+  `Instituicao[...]` (dados gerais, `Regras` como `C1^0^|C2^0^0|…`, `Setores`, `Contatos`,
+  `DePara`), `Instituicao[LaudoWeb][<i>][...]`, `Expedicao[...]`, `Negociacao[...]`,
+  `Faturamento[...]` e `Vencimento`. Resposta `{sucesso, msg, idInstituicao}`.
+  - Cada usuário do Laudo Web: `Id` (`-1` = usuário novo; existente = o `idU` da tabela),
+    `IdSetor`, `Usu`, `Pwd`, `CPF`, `JustificativaCPF` e as flags `0/1` `Sol` (solicitante),
+    `Lib` (liberado), `Tab` (tabela de preço), `Res` (resultados), `Por` (tela inicial/portal),
+    `Pes` (pesquisa de exames), `Esp` (fale com especialista), `Fat` (versão faturamento).
+  - Regra de senha validada pelo servidor: **mínimo 8 caracteres, com pelo menos uma letra
+    e um número**. Fora disso: `{sucesso:false, msg:"Laudo Web -1Senha deve conter pelo
+    menos 8 caracteres, uma letra e um número", idInstituicao:null}`. O `-1` vem fixo — aparece
+    igual com `Id=<idU>` de um usuário existente (teste de 11/11/2026), não identifica a linha.
+  - No HAR, a única diferença entre a tentativa recusada e a aceita era o `Pwd`; a aceita
+    devolveu `{sucesso:true, msg:"", idInstituicao:<id>}`.
+  - **Testado ao vivo em 11/11/2026** na clínica de teste (id 1389, "Teste Clínica TI",
+    usuário `TESTE.TI`, `idU=35844`), reenviando o corpo inteiro com os valores atuais:
+    - `Id=<idU>` + `Pwd` novo válido → `{sucesso:true}`: é assim que se **troca a senha**
+      de um usuário existente. O `instituicao-detail` seguinte saiu byte a byte igual (a senha
+      não aparece na tela, e nada mais foi alterado).
+    - `Id=<idU>` + `Pwd=""` → `{sucesso:true}` sem cair na regra de senha, e cadastro
+      inalterado: vazio = não mexer na senha (é o que a tela manda ao salvar sem trocá-la).
+    - `Id=<idU>` + `Pwd` fora da regra → recusado, nada gravado.
+    - **Confirmado:** o login no Laudo Web com a senha nova funcionou (feito pelo usuário).
+      Pelo site não dá para conferir: o `logalteracao.pesquisar` não registra alterações
+      de instituição (Total 0 no dia).
+  - ⚠️ É um salvamento do cadastro **inteiro**: campo omitido ou vazio provavelmente apaga o
+    valor (inclusive outros usuários do Laudo Web, setores, contatos e dados de faturamento
+    TISS/RPS). Não monte esse corpo à mão: use o mapeamento abaixo, partindo do
+    `instituicao-detail` atual, e só com autorização explícita do usuário.
+
+**Como a tela monta o corpo do `salvar`** (função `salvar()`, JS inline de
+`/areas/cadastro/instituicao.php` — a página da lista, GET; lido em 11/11/2026). São 112 campos
+mais o `au` (= os 113 do HAR na clínica de teste); clínicas com mais linhas nas tabelas têm mais.
+Serializa como o `$.param` do jQuery: `Instituicao[LaudoWeb][0][Id]=…`, e lista vazia vai como
+`Instituicao[Setores]=` (string vazia).
+
+- Inputs de texto/hidden: `value` do `<input id>`. Checkbox/radio: `1` se `checked`, senão `0`.
+  Nomes que mudam: `EndNumero`→`EndNum`, `EndComplemento`→`EndCom`, `WebInstExame`→`InstituicaoExame`,
+  `SubstTribut`→`SubstTributario`, radios `LaudoNomFantasia1`, `radAutorizaContatoPaciente1`
+  (→`AutorizaContatoPaciente`) e `IndicaCodOperadora1`.
+- `<select>` simples: a `<option selected>` (sem ela, a primeira). Os `multiple` `LocalOrigem`,
+  `WebInstExame` e `ExamesComAutorizacao` (plugin `pesquisaItem('valores', 1)` de `/js/comum.js`):
+  os `value` de **todas** as `<option>`, unidos por vírgula.
+- `Regras`: `C1^<RegNumCarteira>^<RegTamanhoCarteira>|C2^<RegValCarteira>^0|C3^<RegGuiaConv>^<RegTamanhoGuiaConv>|C4^<DtaAutorizacao>^0|C5^<RegSenhaAut>^<RegTamanhoSenhaAut>|C6^<RegValSenha>^0|C7^<RegNumGuia>^<RegTamanhoGuia>|C8^<RegIndClinica>^0`.
+- `DePara` (`_g_DePara` de `/js/comum.js`): só os `input:text` de `#tblDePara` com valor → `{Tip: attr tipo, Ext: valor}`.
+- Linhas de tabela (`tbody tr`; `tdN` = N-ésima `<td>`, a partir de 0, `.text()`):
+  `#tblSetor`→`Instituicao[Setores]` `{Id:idS, CodCep:codCep, DesSetor:td2, Numero:td4, Complemento:td5}`;
+  `#tblContato`→`Instituicao[Contatos]` `{Id:idC, IdSetor:idS, Cargo:idCargo, NomContato:td2, Telefone:td4, Celular:td5, Email:td6}`;
+  `#tblLaudoWeb`→`Instituicao[LaudoWeb]` `{Id:idU, IdSetor:idS, Pwd:pwd, CPF:cpf, JustificativaCPF, Usu:td2, Sol:td3, Lib:td4, Tab:td5, Res:td7, Por:td8, Pes:td9, Esp:td10, Fat:td11}` (flags = `td == "✔"`);
+  `#tblExpedicao`→`Expedicao[Setores]` `{Seq:seq, IdSetor:idS, CodCep:codCep, EndNum:td3, EndCom:td4}`;
+  `#tblPrazoExame`→`Negociacao[PrazoExame]` `{Id:idNPE, CodExame:codExame, IdConvenio:idConvenio, Quantidade:td3}`;
+  `#tblLimiteExame`→`Negociacao[LimiteExame]` `{Id:idNLE, CodExame, IdConvenio, Tipo:idTipo, Quantidade:td3, Grupo:td5, SenhaObrigatoria: senhaObr==1}`;
+  `#tblTeste`→`Negociacao[Teste]` `{Id:idNT, IdTeste:idTeste}`;
+  `#tblVencimento`→`Vencimento` (fora dos grupos) `{Id:idV, Tipo:tipo, VencTipo:vencTipo, DiaIni:td2, DiaFim:td3, DiaUtil: td4≠"", VencDia:td5, VencDiaUtil: td6≠""}`.
+- `Negociacao[Observacao]`: texto do `<textarea id="Observacao">` (HTML do TinyMCE, vem escapado).
+- O que a tela muda ao abrir (`detail_init`) e entra no corpo: `priceFormat()` em `PercRetencao`,
+  `PercRepasse` e `AliquotaNF` reformata valor não vazio (só dígitos, sem zeros à esquerda,
+  2 casas com `,` e milhar com `.` — `"5"`→`"0,05"`, `"2,00"`→`"2,00"`); e sem `FontePagadora`
+  o `Particular` vai `0`.
+- Com algum `per_*` = `0` partes do formulário não vêm, e o salvar apagaria dados: não grave.
+
+Implementação de referência, com testes: `api/_lib/aplisSite/instituicaoForm.ts` no flowlab
+(aba Atendimento → Resetar senha clínica). Ela relê o cadastro depois de gravar e compara o
+corpo inteiro com o de antes.
+
+**Buscar a clínica** — `GET shared/autocomplete.php?f=instituicao&au=<au>&term=<texto>` →
+`[{id, value (nome fantasia), razao}]` (86 resultados para "clinica" em 11/11/2026). Leitura.
+
 ### Relatórios e exportações em CSV
 
 Os CSVs que o laboratório exporta saem de duas formas.
@@ -440,8 +579,8 @@ dos autocompletes, ao vivo), `captura-ajax?f=frascoGetStatus` / `dadosFrasco`.
 ## Catálogo por área
 
 Áreas mapeadas: Admissão, Faturamento, Indicador, Recursos, Captura, Citologia,
-Histotécnica, Imuno, Mobile, Tarefas e o código compartilhado (`comum.js`). **Faltam**:
-Cadastro, Macroscopia, Microscopia, Técnica.
+Histotécnica, Imuno, Mobile, Tarefas e o código compartilhado (`comum.js`); de Cadastro,
+só `paciente-*` e `instituicao-*`. **Faltam**: o resto de Cadastro, Macroscopia, Microscopia, Técnica.
 
 | Categoria | Módulos |
 |---|---|
