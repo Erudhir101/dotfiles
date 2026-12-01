@@ -759,7 +759,7 @@ button { transition: all 0.15s ease; }
 
 ### `.fixed` e `transform: translateZ(0)`
 
-A regra `.fixed { transform: translateZ(0) }` foi **removida globalmente** — causa o mesmo problema de Containing Block com DnD. Use `will-change: transform` apenas em elementos específicos que não sejam ancestrais de droppables.
+Não aplique `.fixed { transform: translateZ(0) }` globalmente — causa o mesmo problema de Containing Block com DnD. Use `will-change: transform` apenas em elementos específicos que não sejam ancestrais de droppables.
 
 ### Dark Mode com `class` Strategy
 

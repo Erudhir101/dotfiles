@@ -47,7 +47,7 @@ git commit -m "$(cat <<'EOF'
 
 <corpo opcional — explica motivação, contexto ou breaking changes>
 
-Co-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>
+<linha de atribuição que o Claude Code indica para esta sessão, se houver>
 EOF
 )"
 ```
