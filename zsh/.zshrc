@@ -111,7 +111,18 @@ export NVM_USR_DIR="/usr/share/nvm/"
 
 [ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
 
+# ANTHROPIC_API_KEY fica em ~/.config/anthropic/api-key.env (fora do git) e não é carregada sempre:
+# com ela definida o Claude Code desliga os conectores do claude.ai (Slack etc.).
+# Para usar num terminal: source ~/.config/anthropic/api-key.env
+
 # Shell integrations
 source <(fzf --zsh)
 eval "$(zoxide init --cmd cd zsh)"
 eval "$(starship init zsh)"
+
+# opencode
+export PATH=/home/erudhir101/.opencode/bin:$PATH
+
+
+# Added by Antigravity CLI installer
+export PATH="/home/erudhir101/.local/bin:$PATH"
