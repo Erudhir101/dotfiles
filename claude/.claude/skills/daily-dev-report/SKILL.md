@@ -60,13 +60,20 @@ Leia `references/template.md` e siga a estrutura. Regras:
 
 ## Passo 5 — Postar no Slack
 
-Canal privado `#relatorio-diario-dev` (ID `C0CNAQY4SRM`), pelo conector `claude.ai Slack`:
-1. Envie a mensagem curta do final de `references/template.md` com `claude.ai Slack:slack_send_message` (`channel_id: C0CNAQY4SRM`). Guarde o `message_ts` da resposta.
-2. Anexe o `.md` na thread dessa mensagem:
-   - `claude.ai Slack:slack_get_file_upload_url` com `filename` e `content_length` = tamanho exato em bytes (`stat -c %s arquivo`);
-   - envie os bytes guardando a URL numa variável, sem reescrevê-la: `URL='<url>' && curl -sS -o /dev/null -w '%{http_code}' -X POST "$URL" -H 'Content-Type: text/markdown' --data-binary @arquivo.md` (espere `200`);
-   - `claude.ai Slack:slack_complete_file_upload` com `file_id`, `channel_id: C0CNAQY4SRM` e `thread_ts` = o `message_ts` do item 1.
-3. Se o upload for bloqueado pela rede (erro 403/proxy), poste o conteúdo do `.md` como resposta na thread com `slack_send_message` e `thread_ts`. O consolidador das 8h lê do mesmo jeito.
+Canal privado `#relatorio-diario-dev` (ID `C0CNAQY4SRM`), pelo conector `claude.ai Slack`. Cada dev tem **uma thread só**: a primeira mensagem de relatório dele no canal é a raiz, e todo relatório seguinte entra como resposta nela, para o canal não virar uma pilha de mensagens soltas e o histórico de cada pessoa ficar junto.
+
+**a. Achar a thread do dev**
+1. Leia `~/.config/daily-dev-report/thread.json` (`{"channel_id": "...", "thread_ts": "..."}`). Se existir e o `channel_id` for `C0CNAQY4SRM`, use o `thread_ts` dele.
+2. Sem o arquivo, procure no canal: pegue o `user_id` do dev com `claude.ai Slack:slack_read_user_profile` (sem `user_id`) e leia o histórico com `claude.ai Slack:slack_read_channel`, paginando, até achar a mensagem **mais antiga** desse usuário fora de thread que comece com `*{Nome}* —`. O `ts` dela é o `thread_ts`. Grave o arquivo.
+3. Se não houver nenhuma, este é o primeiro relatório: envie a mensagem curta do final de `references/template.md` com `claude.ai Slack:slack_send_message` (`channel_id: C0CNAQY4SRM`, sem `thread_ts`), grave o `message_ts` da resposta como `thread_ts` no arquivo e vá direto para o item c (o relatório de hoje já abriu a thread).
+
+**b. Postar o resumo do dia na thread**: `claude.ai Slack:slack_send_message` com `channel_id: C0CNAQY4SRM`, `thread_ts` = o da thread e a mensagem curta do template. Não use `reply_broadcast`: a ideia é não repetir no canal. Se der erro de thread inexistente (mensagem raiz apagada), apague o arquivo e volte ao item a.2.
+
+**c. Anexar o `.md` na mesma thread**
+- `claude.ai Slack:slack_get_file_upload_url` com `filename` e `content_length` = tamanho exato em bytes (`stat -c %s arquivo`);
+- envie os bytes guardando a URL numa variável, sem reescrevê-la: `URL='<url>' && curl -sS -o /dev/null -w '%{http_code}' -X POST "$URL" -H 'Content-Type: text/markdown' --data-binary @arquivo.md` (espere `200`);
+- `claude.ai Slack:slack_complete_file_upload` com `file_id`, `channel_id: C0CNAQY4SRM` e `thread_ts` = o da thread.
+- Se o upload for bloqueado pela rede (erro 403/proxy), poste o conteúdo do `.md` como resposta na thread com `slack_send_message`. O consolidador das 8h lê do mesmo jeito.
 
 Se as ferramentas do Slack não aparecerem, não perca o relatório: deixe o `.md` salvo e diga ao usuário o que falhou. Causas comuns: o conector não está ligado **na conta Claude ativa** (cada conta tem os seus conectores) ou a variável `ANTHROPIC_API_KEY` está definida, o que desliga os conectores do claude.ai.
 
@@ -74,4 +81,4 @@ Se as ferramentas do Slack não aparecerem, não perca o relatório: deixe o `.m
 
 Apague `/tmp/dev-report.json` (ele guarda trechos dos prompts do dia e não é mais necessário). Mantenha o `.md`.
 
-Responda em bullets: onde foi postado, totais do dia e alertas principais.
+Responda em bullets: onde foi postado (link da resposta na thread), totais do dia e alertas principais.
