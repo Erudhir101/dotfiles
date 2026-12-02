@@ -16,14 +16,8 @@ Janela: {início} → {fim} (America/Sao_Paulo)
 ## Em andamento (enviado, ainda sem merge)
 - [{repo}] {o que} — PR #{n} ({aberto/draft}) — falta: {revisão / CI / merge}
 
-## Não publicado (só local ou sem commit)
-- [{repo}] {o que} — {N commits locais / N arquivos alterados}
-
 ## Bloqueios e riscos
 - {desafio, erro recorrente, retrabalho, dependência} — ou "—"
-
-## Alertas de coerência
-- {divergências entre o que os prompts indicam e o que o git mostra, ex.: 3h de agente em um repo sem nenhum commit} — ou "—"
 
 ## Tempo por repositório
 | Repo | Sessões | Tempo ativo | Commits | Status |
@@ -33,7 +27,7 @@ Janela: {início} → {fim} (America/Sao_Paulo)
 ## Mensagem curta do Slack (acompanha o .md)
 
 ```
-*{Nome}* — {DD/MM} | ⏱ {X h Ymin} de agentes | ✅ {n} entregue(s) | 🔧 {n} em andamento | 📦 {n} não publicado(s)
+*{Nome}* — {DD/MM} | ⏱ {X h Ymin} de agentes | ✅ {n} entregue(s) | 🔧 {n} em andamento
 • Foco: {uma linha}
-• Atenção: {bloqueio ou alerta mais importante, ou "nada crítico"}
+• Atenção: {bloqueio mais importante, ou "nada crítico"}
 ```

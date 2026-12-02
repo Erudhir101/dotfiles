@@ -1,6 +1,6 @@
 ---
 name: daily-dev-report
-description: Gera o relatório diário individual de um desenvolvedor (o que ele trabalhou com o Claude Code e nos repositórios git, quanto tempo os agentes trabalharam, o que foi entregue em produção, o que está em andamento e o que não foi publicado) e posta no Slack. Use sempre que o usuário pedir relatório diário, daily, status do dia, resumo do que foi feito hoje, horas de agente, ou quando a rotina das 19h rodar, mesmo que ele não diga "relatório".
+description: Gera o relatório diário individual de um desenvolvedor (o que ele trabalhou com o Claude Code e nos repositórios git, quanto tempo os agentes trabalharam, o que foi entregue em produção e o que está em andamento) e posta no Slack. Use sempre que o usuário pedir relatório diário, daily, status do dia, resumo do que foi feito hoje, horas de agente, ou quando a rotina das 19h rodar, mesmo que ele não diga "relatório".
 disable-model-invocation: true
 compatibility: Requer python3 e git no PATH, Linux, macOS ou WSL (usa /tmp). gh autenticado é opcional (lista de PRs). Requer o conector do Slack para postar.
 ---
@@ -9,7 +9,7 @@ compatibility: Requer python3 e git no PATH, Linux, macOS ou WSL (usa /tmp). gh 
 
 # Relatório diário do desenvolvedor
 
-Cada máquina da equipe roda esta skill às 19h. O resultado alimenta um agente consolidador às 8h, que resume as ~45 pessoas para a diretoria. Por isso o relatório precisa ser **fiel ao que está nos dados** e **sempre no mesmo formato**: quem lê quer separar rapidamente o que foi entregue do que ficou no meio do caminho, e perceber quando o que se diz estar fazendo não bate com o que o git mostra.
+Cada máquina da equipe roda esta skill às 19h. O resultado alimenta um agente consolidador às 8h, que resume as ~45 pessoas para a diretoria. Por isso o relatório precisa ser **fiel ao que está nos dados** e **sempre no mesmo formato**: quem lê quer separar rapidamente o que foi entregue do que ainda está em andamento.
 
 ## Passo 1 — Coletar
 
@@ -26,7 +26,7 @@ python3 <pasta-da-skill>/scripts/collect.py --hours 24 --out /tmp/dev-report.jso
 
 Leia o JSON inteiro antes de escrever. Campos principais: `totals`, `repos[].commits[].status`, `repos[].prs`, `repos[].uncommitted_files`, `sessions[].prompts`.
 
-**Confira `notes` antes de tudo.** O script não esconde falhas: `repos[].fetch_status` e `repos[].gh_status` dizem se o `git fetch` e o `gh` funcionaram. Quando algo falhou, o dado está incompleto, não vazio: `prs: []` com `gh_status` diferente de `ok` **não** quer dizer "nenhum PR", e sem fetch o status "em produção" pode estar defasado. Leve cada item de `notes` para "Bloqueios e riscos" e não gere alerta de coerência a partir de dado incompleto (ex.: "agente sem commit" num repo cujo `git log` falhou ou sem e-mail identificado).
+**Confira `notes` antes de tudo.** O script não esconde falhas: `repos[].fetch_status` e `repos[].gh_status` dizem se o `git fetch` e o `gh` funcionaram. Quando algo falhou, o dado está incompleto, não vazio: `prs: []` com `gh_status` diferente de `ok` **não** quer dizer "nenhum PR", e sem fetch o status "em produção" pode estar defasado. Leve cada item de `notes` para "Bloqueios e riscos".
 
 ## Passo 2 — Classificar o trabalho
 
@@ -34,21 +34,12 @@ O critério de "em produção" é objetivo: o commit está na branch principal d
 
 - **Entregue**: commits `em_producao` e PRs com `mergedAt` na janela.
 - **Em andamento**: commits `enviado_sem_merge`, PRs abertos ou draft.
-- **Não publicado**: commits `apenas_local`, `uncommitted_files > 0`, ou sessões com muito tempo de agente e sem commit.
+
+Commits `apenas_local` e arquivos sem commit (`uncommitted_files`) não entram no relatório: só conta o que foi enviado ao remoto.
 
 Os `prompts` trazem só o que o dev digitou: texto colado vira `[conteúdo colado]`, e IPs, URLs, e-mails e números longos viram `[ip]`, `[url]`, `[e-mail]`, `[número]`. Não tente reconstruir o que foi mascarado. Use os `prompts` das sessões para descobrir *o que* era o trabalho e agrupar commits em entregas com nome de negócio (ex.: "checkout com Pix") em vez de listar hashes.
 
-## Passo 3 — Alertas de coerência
-
-Este é o ponto de maior valor para a diretoria. Registre em "Alertas de coerência" quando:
-- houve mais de ~1h de agente em um repo sem nenhum commit;
-- os prompts descrevem uma tarefa e nenhum commit/PR corresponde a ela;
-- o mesmo problema aparece em vários prompts (retrabalho, erro repetido);
-- há muitos commits locais sem push (risco de perda).
-
-Descreva o fato e o dado que o sustenta, sem acusar. Se não houver nada, escreva "—".
-
-## Passo 4 — Escrever o .md
+## Passo 3 — Escrever o .md
 
 Leia `references/template.md` e siga a estrutura. Regras:
 - **Nome do dev = nome do perfil do Slack**, não o `developer.name` do JSON (vem do `user.name` do git, que costuma ser um apelido). Pegue com `claude.ai Slack:slack_read_user_profile` sem `user_id` (devolve o usuário conectado). Só se o Slack não estiver disponível use o nome do git, e diga isso em "Bloqueios e riscos". O mesmo nome vai no título, no nome do arquivo e na mensagem do Slack.
@@ -58,7 +49,7 @@ Leia `references/template.md` e siga a estrutura. Regras:
 - Salve como `/tmp/relatorio-{AAAA-MM-DD}-{nome-sem-acento}.md`.
 - Dia sem sessões nem commits: gere o relatório mesmo assim, com "Sem atividade registrada", para a ausência ficar visível ao consolidador.
 
-## Passo 5 — Postar no Slack
+## Passo 4 — Postar no Slack
 
 Canal privado `#relatorio-diario-dev` (ID `C0CNAQY4SRM`), pelo conector `claude.ai Slack`. Cada dev tem **uma thread só**: a primeira mensagem de relatório dele no canal é a raiz, e todo relatório seguinte entra como resposta nela, para o canal não virar uma pilha de mensagens soltas e o histórico de cada pessoa ficar junto.
 
@@ -77,8 +68,8 @@ Canal privado `#relatorio-diario-dev` (ID `C0CNAQY4SRM`), pelo conector `claude.
 
 Se as ferramentas do Slack não aparecerem, não perca o relatório: deixe o `.md` salvo e diga ao usuário o que falhou. Causas comuns: o conector não está ligado **na conta Claude ativa** (cada conta tem os seus conectores) ou a variável `ANTHROPIC_API_KEY` está definida, o que desliga os conectores do claude.ai.
 
-## Passo 6 — Limpar e confirmar
+## Passo 5 — Limpar e confirmar
 
 Apague `/tmp/dev-report.json` (ele guarda trechos dos prompts do dia e não é mais necessário). Mantenha o `.md`.
 
-Responda em bullets: onde foi postado (link da resposta na thread), totais do dia e alertas principais.
+Responda em bullets: onde foi postado (link da resposta na thread), totais do dia e bloqueios principais.
