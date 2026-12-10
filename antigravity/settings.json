@@ -30,7 +30,9 @@
     ],
     "ask": [
       "command(git push)",
-      "command(git reset --hard)"
+      "command(git reset --hard)",
+      "mcp(migrated-settings_playwright/browser_run_code_unsafe)",
+      "mcp(playwright/browser_run_code_unsafe)"
     ]
   }
 }
