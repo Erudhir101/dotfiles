@@ -14,6 +14,8 @@
   "pesquisar"
  ],
  "micro-ajax": [
+  "examesLiberados",
+  "listaTrabalho",
   "pesquisaDiagnostico",
   "pesquisaObsPadrao",
   "salvarSumario"
@@ -42,6 +44,7 @@
  "autocomplete": [
   "anticorpo",
   "anticorpoped",
+  "bairro",
   "cbo",
   "cep",
   "cidade",
@@ -50,9 +53,12 @@
   "convenio",
   "convenioinativo",
   "diagnostico",
+  "evento",
   "eventofat",
   "exame",
+  "exameTipo",
   "exameinativo",
+  "fatExame",
   "fonte",
   "instituicao",
   "laboratorio",
@@ -71,6 +77,8 @@
   "procedimento",
   "setor",
   "tabelacodigo",
+  "tabelapreco",
+  "terceirista",
   "testeativo",
   "tipotarefa",
   "topografia",
@@ -222,6 +230,7 @@
  ],
  "matexterno": [
   "insereAmostra",
+  "listar",
   "salvar"
  ],
  "naoconf-ajax": [
@@ -229,6 +238,7 @@
   "salvar"
  ],
  "coloracaoesp-ajax": [
+  "contexto",
   "painel",
   "salvar"
  ],
@@ -252,6 +262,7 @@
   "anexoExcluir",
   "anexoSalvar",
   "contatosRequisicao",
+  "contexto",
   "dadosContato",
   "dadosRequisicao",
   "excluir",
@@ -290,8 +301,10 @@
   "anxExcluir",
   "anxSalvar",
   "excluir",
+  "graficos",
   "listOrigem",
   "listSubtipo",
+  "ocoDownload",
   "salvar"
  ],
  "matconsumo": [
@@ -309,6 +322,7 @@
   "salvar"
  ],
  "logalteracao": [
+  "contexto",
   "detalhe",
   "listar",
   "pesquisar"
@@ -541,12 +555,14 @@
  ],
  "pedidomaterial": [
   "alterarPedidos",
+  "contexto",
   "excluir",
   "get",
   "listar",
   "salvar"
  ],
  "pesquisaexame": [
+  "contexto",
   "download",
   "validar",
   "zip"
@@ -564,7 +580,9 @@
   "salvar"
  ],
  "informacaoexame": [
-  "exameDetalhe"
+  "contexto",
+  "exameDetalhe",
+  "pesquisar"
  ],
  "dasa": [
   "enviarLaudo",
@@ -781,6 +799,330 @@
   "-"
  ],
  "instituicao-ajax": [
+  "downloadDoc",
+  "excluir",
+  "excluirDoc",
+  "exportar",
+  "exportarZip",
+  "listar",
+  "salvar",
+  "salvarCer",
+  "salvarDoc",
+  "salvarLogo"
+ ],
+ "setor-ajax": [
+  "excluir",
+  "listar",
   "salvar"
+ ],
+ "campo-ajax": [
+  "excluir",
+  "listar",
+  "salvar"
+ ],
+ "depara-ajax": [
+  "excluir",
+  "listar",
+  "salvar"
+ ],
+ "deparauhg-ajax": [
+  "listar",
+  "salvar"
+ ],
+ "rptimagem-ajax": [
+  "salvar"
+ ],
+ "redelab-ajax": [
+  "excluir",
+  "listar",
+  "salvar"
+ ],
+ "anticorpo-ajax": [
+  "excluir",
+  "exportar",
+  "exportarZip",
+  "listar",
+  "salvar"
+ ],
+ "coloracao-ajax": [
+  "excluir",
+  "listar",
+  "salvar"
+ ],
+ "diagnostico-ajax": [
+  "ativar",
+  "excluir",
+  "exportar",
+  "exportarZip",
+  "inativar",
+  "listar",
+  "salvar"
+ ],
+ "obspadrao-ajax": [
+  "excluir",
+  "exportar",
+  "exportarZip",
+  "get",
+  "listar",
+  "salvar"
+ ],
+ "interpretacao-ajax": [
+  "excluir",
+  "listar",
+  "salvar"
+ ],
+ "sigla-ajax": [
+  "excluir",
+  "exportar",
+  "exportarZip",
+  "listar",
+  "salvar",
+  "salvarDgn",
+  "salvarObs"
+ ],
+ "checklist-ajax": [
+  "ativar",
+  "excluir",
+  "getItems",
+  "inativar",
+  "listar",
+  "salvar"
+ ],
+ "distribuicao-ajax": [
+  "listar",
+  "salvar"
+ ],
+ "cep-ajax": [
+  "excluir",
+  "listar",
+  "salvar"
+ ],
+ "cidade-ajax": [
+  "excluir",
+  "listar",
+  "salvar"
+ ],
+ "bairro-ajax": [
+  "excluir",
+  "listar",
+  "salvar"
+ ],
+ "evento-ajax": [
+  "excluir",
+  "listar",
+  "salvar"
+ ],
+ "fluxo-ajax": [
+  "excluir",
+  "listar",
+  "salvar",
+  "selecionar"
+ ],
+ "exame-ajax": [
+  "excluir",
+  "exportar",
+  "exportarZip",
+  "listar",
+  "salvar"
+ ],
+ "exametipo-ajax": [
+  "excluir",
+  "listar",
+  "salvar"
+ ],
+ "feriado-ajax": [
+  "excluir",
+  "listar",
+  "salvar"
+ ],
+ "justifica-ajax": [
+  "excluir",
+  "listar",
+  "salvar"
+ ],
+ "mapeamento-ajax": [
+  "excluir",
+  "listar",
+  "salvar"
+ ],
+ "material-ajax": [
+  "excluir",
+  "listar",
+  "salvar"
+ ],
+ "problema-ajax": [
+  "excluir",
+  "listar",
+  "salvar"
+ ],
+ "problemaorigem-ajax": [
+  "excluir",
+  "listar",
+  "salvar"
+ ],
+ "teste-ajax": [
+  "excluir",
+  "listar",
+  "salvar"
+ ],
+ "examecap-ajax": [
+  "excluir",
+  "listar",
+  "salvar",
+  "selecionar"
+ ],
+ "kit-ajax": [
+  "excluir",
+  "listar",
+  "salvar",
+  "verificaKitUtilizado"
+ ],
+ "procedimento-ajax": [
+  "excluir",
+  "listar",
+  "salvar"
+ ],
+ "questionario-ajax": [
+  "excluir",
+  "listar",
+  "salvar"
+ ],
+ "terceirista-ajax": [
+  "excluir",
+  "listar",
+  "salvar"
+ ],
+ "contatotipo-ajax": [
+  "excluir",
+  "listar",
+  "salvar"
+ ],
+ "tarefatipo-ajax": [
+  "excluir",
+  "listar",
+  "salvar"
+ ],
+ "topografia-ajax": [
+  "excluir",
+  "exportar",
+  "exportarZip",
+  "listar",
+  "salvar"
+ ],
+ "convenio-ajax": [
+  "excluir",
+  "exportar",
+  "exportarZip",
+  "listar",
+  "salvar"
+ ],
+ "formapagto-ajax": [
+  "excluir",
+  "listar",
+  "salvar"
+ ],
+ "fontepagadora-ajax": [
+  "alterarPro",
+  "copiarNeg",
+  "excluir",
+  "excluirNeg",
+  "excluirPro",
+  "exportar",
+  "exportarZip",
+  "getTab",
+  "inserirPro",
+  "listar",
+  "salvarNeg"
+ ],
+ "motivoglosa-ajax": [
+  "excluir",
+  "listar",
+  "salvar"
+ ],
+ "eventofat-ajax": [
+  "excluir",
+  "listar",
+  "salvar"
+ ],
+ "tabelapreco-ajax": [
+  "excluir",
+  "excluirProc",
+  "exportar",
+  "exportarZip",
+  "listar",
+  "salvar"
+ ],
+ "fatexametipo-ajax": [
+  "excluir",
+  "listar",
+  "salvar"
+ ],
+ "laudos-validados": [
+  "download",
+  "zipLva"
+ ],
+ "atrasado": [
+  "atrasadoCsv",
+  "baixarArquivo"
+ ],
+ "tarefa": [
+  "baixarArquivo",
+  "tarefaCsv"
+ ],
+ "consumo": [
+  "baixarArquivo",
+  "consumoCsv"
+ ],
+ "minsaude": [
+  "download",
+  "zip"
+ ],
+ "atend-ajax": [
+  "atendDownload"
+ ],
+ "etiqueta": [
+  "dados"
+ ],
+ "triagem-ajax": [
+  "listarLote"
+ ],
+ "macro-ajax": [
+  "dicionarioVoz"
+ ],
+ "expedicao-ajax": [
+  "listarLote"
+ ],
+ "arquivo-ajax": [
+  "listarLote",
+  "pedido"
+ ],
+ "rede-ajax": [
+  "graficos"
+ ],
+ "insumos-ajax": [
+  "contexto"
+ ],
+ "avisos-login-ajax": [
+  "listar"
+ ],
+ "resultados-ajax": [
+  "contexto"
+ ],
+ "insights": [
+  "contexto"
+ ],
+ "ajuda-ajax": [
+  "contexto",
+  "pesquisaAtualizacao",
+  "pesquisaVideo"
+ ],
+ "recursos-ajax": [
+  "contexto"
+ ],
+ "balanco": [
+  "listar"
+ ],
+ "movimento": [
+  "listar"
  ]
 }

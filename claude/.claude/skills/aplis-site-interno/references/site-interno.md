@@ -11,7 +11,8 @@ e de testes somente-leitura.
 > e o uso deve ser combinado com o apLIS. Tudo que o backend usa daqui precisa ter
 > desligamento (ver `APLIS_WEB_IMAGENS`) e tratar qualquer falha como "sem dados".
 
-O catálogo completo (570 funções em 107 módulos, extraído dos JavaScripts do site) está
+O catálogo completo (786 funções em 170 módulos, extraído dos JavaScripts do site e somado em
+13/11/2026 com os de Cadastro e das demais áreas) está
 em [`apLIS_Site_Endpoints.json`](apLIS_Site_Endpoints.json), no formato
 `{ "<módulo>": ["<f>", ...] }` — cada função é chamada como `<módulo>.php?f=<f>`.
 
@@ -214,7 +215,7 @@ endereço, telefone nem e-mail — para o cadastro completo, use o `paciente-det
 | Função | Parâmetros | Resposta |
 |---|---|---|
 | `shared/pesquisa-ajax.php?f=pesquisar` | `p`, `t` (paginação), `_pesqTipoData`, `_pesqDtaIni/Fim`, `_pesqCodPaciente`, `_pesqCodMedico`, `_pesqCodMedicoParticipante`, `_pesqIdFonte`, `_pesqIdLocal`, `_pesqIdConvenio`, `_pesqIdUnidade`, `_pesqIdLaboratorio`, `_pesqCodBarra`, `_pesqCodTipoExame`, `_pesqCodStatus`, `_pesqCodExame`, `_pesqNumGuia` (+ textos `_pesqPaciente`, `_pesqMedico`…) | `{page, count, total, data:[{IdRequisicao, CodRequisicao, IdLocalOrigem, DtaSolicitacao, DtaFinalizacao, DtaPrevista, NumExterno, CodPaciente, NomPaciente, IdExame, NomExame, DesEvento, StatusExame, CodMedico, CRM, CRMUF, CodPrioridade, Testes:[…]}]}` (50/página) |
-| `recursos/logalteracao.php?f=pesquisar` | `logCodBarra`, `logLogin`, `logDescricao`, `logDtaIni`, `logHorIni`, `logDtaFim`, `logHorFim`, `logAntigo`, `Pagina` | `{QtdPaginas, Total, Lista:[{NumEvento, DtaEvento, Login, CodRequisicao, Evento, Dados, IdLog}]}` (100/página) — serve para auditar o que o `api.lab` gravou |
+| `recursos/logalteracao.php?f=pesquisar` | `logCodBarra`, `logLogin`, `logDescricao`, `logDtaIni`, `logHorIni`, `logDtaFim`, `logHorFim`, `logAntigo`, `Pagina` | `{QtdPaginas, Total, Lista:[{NumEvento, DtaEvento, Login, CodRequisicao, Evento, Dados, IdLog}]}` (100/página) — serve para auditar o que o `api.lab` gravou (07/12/2026: toda chamada à API aparece como `Evento` "Acesso API … DATA: <comando>", com o login que a fez — `api.lab` ou o operador cuja credencial o backend usou; o `pacienteSalvar` da API, sozinho ou dentro do `admissaoSalvar`, aparece como "[CAD] Paciente salvo com sucesso (C:<id>; N:<nome>)" do mesmo login, igual ao da tela: a diferença é o "Acesso API" no mesmo minuto. `logDescricao=C:<id>;` filtra pelo paciente. Com `logLogin` preenchido o período foi ignorado e voltou o histórico inteiro do usuário; janelas de minutos respondem rápido, a de 5 min às vezes passa de 60 s.) |
 | `shared/dadosclinicos.php?f=get` | `IdRequisicao` | `{StatusExame, DadosClinicos, Observacoes}` |
 | `faturamento/faturamento-ajax.php?f=listarRPS` | `DtaIni`, `DtaFim`, `Pesquisa`, `Pagina`, `Ordenar` | `{QtdPaginas, Total, Lista:[{IdRPS, NumeroRPS, DtaCriacao, ValorServicos, RazaoSocialTomador, NFeNumero, NFeCodigoVerificacao, StatusProcessamento, StatusPagamento, NomUsuario}]}` |
 | `indicador/grafico.php?f=dados` | `Tipo` | `{dados:[{NomSetor, Atrasado, AtrasoSetor, NoPrazo, SemPrazo}]}` — prazos por setor |
@@ -293,9 +294,15 @@ VlrSaldo, LocalOrigem, Setor, Medico}], QtdPaginas, Total}}`.
 - `DtaRecebido`/`VlrRecebido` correspondem a `fatrequisicaoprocedimento.DtaRecebido`/`ValorRecebido`
   do MySQL, somados por requisição. Conferido no lote 6329: 3 requisições recebidas em
   22/09/2026 somam R$ 2.034,81, o mesmo valor do banco.
-- O período parece filtrar pela **data de recebimento**. Com 14/09 a 14/10, o lote 6329
-  (criado em 21/07, requisições de julho) veio porque foi recebido em 22/09. Isso ainda
-  não foi confirmado ao vivo.
+- O período **não** filtra pela data de recebimento (testado ao vivo em 18/11/2026): de
+  01/11 a 18/11 vieram 2.252 requisições, quase todas sem recebimento, e o lote 6912
+  (recebido em 13/11) não apareceu. Parece ser a data da requisição. Não há função que
+  liste baixas por data de recebimento ou de lançamento; para o recebido de um lote, use
+  `Filtro[Lote]` com as datas vazias.
+- Com `Filtro[Lote]`: ~65 ms por chamada numa sessão só (20 lotes em ~2 s com login e
+  logout, 18/11/2026). O flowlab usa isso no retrato de recebidos
+  (`api/_lib/faturamento/recebidosAplisSite.ts`). O script da skill recusa a função pelo
+  nome ("Baixa"), mas ela só lista.
 - Traz nome do paciente: busque só o necessário.
 
 **Fontes pagadoras** — `GET shared/autocomplete.php?f=fonte&au=<au>&term=<texto>` →
@@ -457,6 +464,12 @@ cadastro inteiro.
     - **Confirmado:** o login no Laudo Web com a senha nova funcionou (feito pelo usuário).
       Pelo site não dá para conferir: o `logalteracao.pesquisar` não registra alterações
       de instituição (Total 0 no dia).
+    - **Login do Laudo Web = o mesmo do site**: `index.php` → `areas/shared/autenticar.php`
+      com `l`/`s` cifrados (mesmo fluxo do usuário de serviço), usando o `Usu` da clínica e a
+      senha. Dá para conferir a senha nova entrando uma vez e saindo (`logoff.php`); o acesso
+      atualiza o "Últ. Login" da linha no `instituicao-detail`. Não repita em caso de recusa
+      (captcha). Testado em 11/11/2026 pelo flowlab na clínica 1389: reset + releitura
+      idêntica + login de conferência `sucesso:true`, em ~1,6 s.
   - ⚠️ É um salvamento do cadastro **inteiro**: campo omitido ou vazio provavelmente apaga o
     valor (inclusive outros usuários do Laudo Web, setores, contatos e dados de faturamento
     TISS/RPS). Não monte esse corpo à mão: use o mapeamento abaixo, partindo do
@@ -576,11 +589,121 @@ Chamadas vistas no código (não testadas) que interessam à admissão:
 `autocomplete?f=<medico|convenio|plano|local|cbo|procedimento|paciente|cep…>` (fonte
 dos autocompletes, ao vivo), `captura-ajax?f=frascoGetStatus` / `dadosFrasco`.
 
+### Cadastros — `/areas/cadastro/<cadastro>-ajax.php` (HAR de 13/11/2026)
+
+Cada item do menu Cadastro é uma página `cadastro/<nome>.php` (HTML, sem `f`) cuja lista vem
+de `cadastro/<nome>-ajax.php?f=listar`. As 44 listas usam o mesmo componente
+(`tabelaPaginacao` do `comum.js`):
+
+- `POST` `{pesquisa, p, t, oc, oa}` — `pesquisa` = texto da caixa de busca, `p` = página
+  (1…), `t` = linhas por página (a tela usa 25), `oc` = coluna de ordenação (o atributo
+  `ord` do `<th>` da página, ex. `S1.NomSetor`; vazio = padrão), `oa` = `true` crescente.
+  Use só valores de `oc` que a página traz.
+- Resposta `{page, count, total, data:[…]}` — **`count` é o número de páginas**, não de
+  linhas (setor: `total` 36, `t` 25 → `count` 2). `Inativo` e as flags vêm `0`/`1`.
+- Filtros a mais: `exame-ajax` `exameTipo`; `obspadrao-ajax` `obsTipo`;
+  `instituicao-ajax` `inativo` (`0` = só ativas).
+- **`feriado-ajax.listar` é diferente**: `{start, end}` em `aaaa-mm-dd` → lista de eventos de
+  calendário `[{id, start, title}]`, sem paginação.
+
+| Cadastro (`<nome>-ajax`) | Campos de `data` | Total visto |
+|---|---|---|
+| `anticorpo` | `CodAnticorpo, NomAnticorpo, Apelido, Clone, DesTipoPainel, Inativo` | 289 |
+| `bairro` | `CodBairro, NomBairro` | 620 |
+| `campo` (campos extras das telas) | `IdCampo, NomCampo, Descricao, DesTela, DesTipo, Obrigatorio, Protegido, Inativo` | 8 |
+| `cep` | `CodCep, Cep, DesEndereco, NomCidade, CodEstado` | 7411 |
+| `checklist` | `IdChecklist, NomChecklist, DesChecklist, Inativo` | 3 |
+| `cidade` | `CodCidade, NomCidade, CodEstado, CodIBGE` | 190 |
+| `coloracao` | `CodColoracao, DesColoracao, Pesquisa, Corte, Reserva, Inativo` | 78 |
+| `contatotipo` (tipos de manifestação) | `CodManifestacaoTipo, DesManifestacaoTipo, Inativo, QtdPerfil` | 23 |
+| `convenio` | `IdConvenio, NomConvenio, Inativo, QtdPlano` | 153 |
+| `depara` | `IdDePara, Descricao, IdAplis, IdExterno` | 28 |
+| `deparauhg` | (vazio no lab) | 0 |
+| `diagnostico` | `CodDiagnostico, CodInternacional, DesDiagnostico, Inativo, DesTopografia` | 5295 |
+| `distribuicao` (distribuição de casos por patologista) | `IdUsuario, NomUsuario, QtdExa, QtdMed, QtdIns, QtdEsp` | 14 |
+| `evento` (status da requisição) | `CodEvento, DesEvento, NomSetor, IndicaCassete, AlteraEventoRequisicao, Excecao, StatusExame, LiberadoCliente, Inativo` | 118 |
+| `eventofat` (status do faturamento) | `CodEvento, DesEvento, Bloquear, Inativo` | 45 |
+| `exame` | `CodExame, NomExame, NomExameTipo, Inativo` | 46 |
+| `examecap` (exame × equipamento da captura) | `IdExameCaptura, Teste, Equipamento, NomExame` | 44 |
+| `exametipo` | `CodExameTipo, NomExameTipo, QtdExame, Inativo` | 16 |
+| `fatexametipo` (tipos de exame do faturamento) | `IdExameTipo, NomExameTipo, QtdExame, Inativo` | 22 |
+| `fluxo` (fluxo de eventos por exame/origem) | `IdFluxo, ExameTipo, Exame, Laboratorio, Unidade, LocalOrigem, FontePagadora, Inativo, Ord` | 35 |
+| `fontepagadora` | `IdInstituicao, NomFantasia, Inativo` | 129 |
+| `formapagto` | `IdFormaPagamento, Sigla, DesFormaPagamento, Parcelas, ValorDe, ValorAte, Cheque, Cartao` | 8 |
+| `instituicao` | `IdInstituicao, NomFantasia, RazaoSocial, CNPJ, Segmento, FontePagadora, Local, Inativo` | 305 |
+| `interpretacao` | `Codigo, Descricao, Inativo` | 2 |
+| `justifica` | `IdJustifica, DesJustifica, Inativo` | 29 |
+| `kit` | `IdPatKit, NomPatKit, DesPatKit` | 5 |
+| `mapeamento` (SNOMED) | `IdMapeamento, CodSnomed, DesMapeamento, Inativo` | 301 |
+| `material` (insumos) | `CodMaterial, DesMaterial, Tipo, Unidade, VlrDepreciacao, Inativo` | 112 |
+| `motivoglosa` | `IdMotivoGlosa, Codigo, Descricao, Customizavel` | 717 |
+| `obspadrao` | `CodObsPadrao, DesObsPadrao, Inativo, TxtObsPadrao, Tipo, DesTopografia` | 1155 |
+| `problema` / `problemaorigem` | `CodProblema, DesProblema, Origem` / `CodProblemaOrigem, DesProblemaOrigem, NomUsuario, QtdProblema` | 59 / 19 |
+| `procedimento` (SNOMED) | `CodProcedimento, CodSnomed, DesProcedimento, Inativo` | 214 |
+| `questionario` | `IdQuestionario, Titulo, Observacao, DtaCriacao, Inativo` | 1 |
+| `redelab` (laboratórios da rede) | `IdLaboratorio, NomLaboratorio, Macro, Histo, Micro, Cito, IHQ, Coloracao, PatClin, UrlAplis, Inativo, IdConvenio, IdLocal, IdFonte, IdMedico` | 14 |
+| `setor` | `CodSetor, NomSetor, NomResponsavel, NomSetorSuperior, Inativo` | 36 |
+| `sigla` (siglas de laudo) | `IdSigla, SiglaLaudo, CodDiagnostico, DesDiagnostico, CodObsPadrao, Inativo, DesObsPadrao, TxtObsPadrao, DtaCriacao, NomUsuario` | 382 |
+| `tabelapreco` | `IdTabelaPreco, DesTabelaPreco, Moeda, CBHPM, Inativo` | 16 |
+| `tarefatipo` | `CodTarefaTipo, DesTarefaTipo, NumDiaLimite, HorSLA, TarClassifica, Inativo, QtdSetor` | 57 |
+| `terceirista` | `CodTerceirista, NomTerceirista, EndCidade, Inativo, QtdAnticorpo` | 1 |
+| `termo` | (vazio no lab) | 0 |
+| `teste` | `IdTeste, NomTeste, Grupo, Inativo, QtdExame` | 34 |
+| `topografia` | `CodTopografia, CodInternacional, DesTopografia, Lateralidade, Inativo` | 5825 |
+
+Outras leituras desses módulos, tiradas do JS das páginas (não testadas ao vivo):
+`checklist-ajax.getItems {IdChecklist}` → `{dados:[itens da árvore]}`;
+`fontepagadora-ajax.getTab {IdTab}` → procedimentos da tabela negociada (`[{IdTP, Codigo, …}]`);
+`fluxo-ajax.selecionar {id}` → eventos do fluxo (`[{IdFluxoEvento, …}]`);
+`examecap-ajax.selecionar {id}` → `{IdEquipamento, CodExame, NomExame, IdPatKit, …}`;
+`kit-ajax.verificaKitUtilizado {IdPatKitLote}`; `obspadrao-ajax.get`.
+Os autocompletes que essas telas usam somam `bairro`, `evento`, `exameTipo`, `fatExame`,
+`tabelapreco` e `terceirista` ao `shared/autocomplete.php`.
+
+**Gravação** (o script recusa): `salvar*`, `excluir*`, `inserirPro`, `alterarPro`,
+`ativar`/`inativar` (recebem `arrId` da seleção da lista), `copiarNeg` (copia a negociação da
+fonte pagadora), `exportar`/`exportarZip`.
+
+### Outras listas e painéis (HAR de 13/11/2026)
+
+Datas em `dd/mm/aaaa`. Todas `POST`.
+
+| Função | Parâmetros | Resposta |
+|---|---|---|
+| `triagem/triagem-ajax.php?f=listarLote` | `Pesquisa, Pagina, Ordenar` | `{QtdPaginas, Total, Lista:[{IdLote, DtaInicio, Responsavel, QtdReq, QtdFra, QtdSac, QtdBlo, QtdLam, QtdAmo}]}` (50/página) |
+| `expedicao/expedicao-ajax.php?f=listarLote` | `Pesquisa, Pagina, Ordenar, Tipo` (a tela abre com `2`) | `Lista:[{IdLote, DtFechto, DtaSaida, DtaEntrega, Responsavel, RespSaida, RespEntrega, Destino, QtdReq, QtdBlo, QtdLam, QtdAmo}]` (50/página) |
+| `arquivo/arquivo-ajax.php?f=listarLote` | `Pesquisa, Pagina, Ordenar` | mesmo formato (vazio no lab) |
+| `arquivo/arquivo-ajax.php?f=pedido` | `Pesquisa, Status, Motivo, AtendidoPor, PeriodoIni, PeriodoFim, Pagina, Ordenar, at` (`0`) | pedidos de desarquivamento: `Lista:[{IdPedidoArquivo, IdRequisicao, CodRequisicao, DtaPedido, CriadoPor, DtaAtendimento, AtendidoPor, DtaFinalizacao, FinalizadoPor, Motivo, IdStatus, Status, Observacao, QtdBloco, QtdLamina, CodPrioridade, OrdPrioridade, DesPrioridade, HtmlBloco, HtmlBlocoCompleto, CaixaBloco, CaixaLamina}]` |
+| `captura/captura-ajax.php?f=listarLoteArq` | `Pesquisa, Pagina, Ordenar` | `Lista:[{IdLote, DtaInicio, DtaTermino, Responsavel, QtdReq, QtdFra}]` — lotes de arquivamento de frascos |
+| `estoque/balanco.php?f=listar` | `DtaIni, DtaFim, IdUsuario, Status, Pagina, Ordenar` | `{Lista, QtdPaginas, Total}` |
+| `estoque/movimento.php?f=listar` | `DtaIni, DtaFim, IdUsuario, Tipo, Pagina, Ordenar` | `{Lista, QtdPaginas, Total}` (não confundir com a página `indicador/movimento.php`) |
+| `microscopia/micro-ajax.php?f=listaTrabalho` | `IdUsuario, Ordenar` | casos na fila do patologista (lista) |
+| `microscopia/micro-ajax.php?f=examesLiberados` | `DtaBase, IdUsuario` | `{NoDia, NoMes:{Atrasado, NoPrazo, Total, QtdTopo, QtdLam}, Diario:{Media, Lista}, TatDia, TatMes:{DiaT1…DiaT17}}` — produtividade e TAT do patologista |
+| `ocorrencia/ocorrencia-ajax.php?f=graficos` | `DtaBase, DtaIni, DtaFim` | `{EmAberto:{…Qtd/…Atraso por etapa}, OcoMes, OcoPro, OcoOri, OcoSet, RncMes, RncPro}` — painel de ocorrências/RNC |
+| `rede/rede-ajax.php?f=graficos` | `Dta` | `{Total, Enviado, Recebido, Mes}` — casos trocados com a rede |
+| `recursos/informacaoexame.php?f=pesquisar` | `idInstituicao, pesquisa` | lista; `f=contexto` → `{Instituicoes:[…]}` |
+| `shared/autocomplete.php?f=procedimento` | `term` (vazio traz todos — 212) | `[{id, value, complex, cbhpm, macro, tmp}]` |
+| `faturamento/faturamento-ajax.php?f=getCronograma` | `start, end` (`aaaa-mm-dd`), `somenteUsuario` | eventos do calendário do faturamento |
+| `tarefas/tarefas-ajax.php?f=verificar` | `CodTarefa, IdEstacao, at` | `{Tarefa, Quantidade:{NaoLida, Total}}` — o “keep-alive” das telas |
+
+`f=contexto` (sem parâmetros) abre as telas em React (`/frontend/dist/*.html`): `ajuda-ajax`,
+`insumos-ajax`, `recursos-ajax`, `resultados-ajax`, `insights`, `pedidomaterial`,
+`pesquisaexame`, `logalteracao`. Devolvem permissões, menus e listas de apoio — útil para
+saber o que o usuário da skill pode fazer (ex. `insumos-ajax` → `permissoes.balanco_I…`).
+
+As páginas de Indicador (`indicador/<nome>.php`, sem `f`) só devolvem o formulário; os dados
+vêm de um CSV/ZIP gerado depois. Funções de exportação achadas no JS (não testadas):
+`atrasado.atrasadoCsv`, `consumo.consumoCsv`, `tarefa.tarefaCsv` (cada uma com
+`baixarArquivo`), `laudos-validados.zipLva`/`download`, `minsaude.zip`/`download`.
+
 ## Catálogo por área
 
-Áreas mapeadas: Admissão, Faturamento, Indicador, Recursos, Captura, Citologia,
-Histotécnica, Imuno, Mobile, Tarefas e o código compartilhado (`comum.js`); de Cadastro,
-só `paciente-*` e `instituicao-*`. **Faltam**: o resto de Cadastro, Macroscopia, Microscopia, Técnica.
+Áreas mapeadas: Admissão, Ajuda, Arquivo, Atendimento, Cadastro (todos os cadastros do menu),
+Captura, Citologia, Estoque, Expedição, Faturamento, Histotécnica, Imuno, Indicador, Insights,
+Macroscopia, Microscopia (só `micro-ajax`), Mobile, Ocorrência, Radar, Recursos, Rede, Tarefas,
+Triagem e o código compartilhado (`comum.js`). A área de cada módulo fica em `caminhos.json`
+(skill) — 248 módulos. **Faltam**: Técnica e as telas internas de Macroscopia/Microscopia
+(laudo, diagnóstico), que só carregam com uma requisição aberta.
 
 | Categoria | Módulos |
 |---|---|

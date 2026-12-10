@@ -1,6 +1,6 @@
 ---
 name: aplis-site-interno
-description: Acessa ao vivo os módulos internos do SITE do apLIS (https://lab.aplis.inf.br, `/areas/<area>/<modulo>.php?f=<funcao>`) — as chamadas que as telas fazem por trás, com login, sessão e logout já resolvidos por um script. Cobre 570 funções em 107 módulos (admissao-ajax, faturamento-ajax, tarefas-ajax, autocomplete, imagem, pesquisa-ajax, logalteracao, pesquisaexame, captura, histo/imuno/citologia, indicadores…). Use sempre que for preciso um dado do apLIS que a API de integração não entrega ou que o backup MySQL ainda não tem (requisições, pacientes, médicos ou lotes de faturamento de hoje): ficha completa da requisição (dadosRequisicao), imagens de todos os tipos, cadastro do paciente, autocompletes (paciente, médico, convênio, CBO…), log de alterações, prazos por setor, lotes de faturamento (listarLote/getLote, com NF-e e status) e RPS, indicadores do painel do faturamento, tarefas entre usuários/setores (listarTarefa/getTarefa), lotes de bancada, cadastro da instituição (clínica) com os usuários e a senha do Laudo Web (instituicao-detail/instituicao-ajax.salvar), e as exportações CSV/ZIP (análise de faturamento, pesquisa de exames, patologia molecular). Acione também ao ouvir "site do apLIS", "tela do apLIS", "chamada interna", "endpoint do site", "módulo do apLIS", "admissao-ajax", "faturamento-ajax", "tarefas do apLIS", "tarefas-ajax", "instituicao-ajax", "senha do laudo web", "o que a tela mostra", "exportar CSV do apLIS", "ao vivo no apLIS", ou nomes de função do catálogo. Somente leitura por padrão — gravação só com autorização explícita do usuário.
+description: Acessa ao vivo os módulos internos do SITE do apLIS (https://lab.aplis.inf.br, `/areas/<area>/<modulo>.php?f=<funcao>`) — as chamadas que as telas fazem por trás, com login, sessão e logout já resolvidos por um script. Cobre 786 funções em 170 módulos (admissao-ajax, faturamento-ajax, tarefas-ajax, autocomplete, imagem, pesquisa-ajax, logalteracao, pesquisaexame, captura, histo/imuno/citologia, triagem, expedição, arquivo, estoque, microscopia, ocorrências, indicadores e os 44 cadastros…). Use sempre que for preciso um dado do apLIS que a API de integração não entrega ou que o backup MySQL ainda não tem (requisições, pacientes, médicos ou lotes de faturamento de hoje): ficha completa da requisição (dadosRequisicao), imagens de todos os tipos, cadastro do paciente, autocompletes (paciente, médico, convênio, CBO…), log de alterações, prazos por setor, lotes de faturamento (listarLote/getLote, com NF-e e status) e RPS, indicadores do painel do faturamento, tarefas entre usuários/setores (listarTarefa/getTarefa), lotes de bancada, triagem, expedição e arquivo, as listas de todos os cadastros (exame, convênio, fonte pagadora, tabela de preço, diagnóstico, topografia, setor, evento…), cadastro da instituição (clínica) com os usuários e a senha do Laudo Web (instituicao-detail/instituicao-ajax.salvar), e as exportações CSV/ZIP (análise de faturamento, pesquisa de exames, patologia molecular). Acione também ao ouvir "site do apLIS", "tela do apLIS", "chamada interna", "endpoint do site", "módulo do apLIS", "admissao-ajax", "faturamento-ajax", "tarefas do apLIS", "tarefas-ajax", "instituicao-ajax", "senha do laudo web", "o que a tela mostra", "exportar CSV do apLIS", "ao vivo no apLIS", ou nomes de função do catálogo. Somente leitura por padrão — gravação só com autorização explícita do usuário.
 ---
 
 # Módulos internos do site do apLIS
@@ -54,9 +54,10 @@ node $A --catalogo                 # todas: caminho \t função \t leitura|grava
 node $A --catalogo faturamento     # filtra por texto
 ```
 
-`?/modulo` no catálogo = área não confirmada. Tente `area/modulo` pelo nome (ex. `mobile-ajax`
-→ `mobile/mobile-ajax`); HTTP 404 = área errada. Quando
-acertar uma área, acrescente-a em `CAMINHOS` no script.
+A área de cada módulo vem de `references/caminhos.json` (248 módulos, confirmados em HAR).
+`?/modulo` no catálogo = área não confirmada: passe `area/modulo`; HTTP 404 = área errada.
+`movimento` e `questionario` existem em duas áreas (estoque/indicador, cadastro/indicador):
+sempre com a área. Quando acertar uma área nova, acrescente-a em `caminhos.json`.
 
 ## Parâmetros: leia a referência antes de chutar
 
@@ -65,7 +66,7 @@ acertar uma área, acrescente-a em `CAMINHOS` no script.
 e o limite de 100), `dadosPaciente`, `paciente-detail`, `pesquisar`, `logalteracao`, `listarRPS`,
 lotes de faturamento (`listarLote`, `getLote`, `getRPS`, `listarRequisicao`, `listarBaixa` — inclusive
 o mapa `DesStatus` ↔ `fatlote.Status` e onde o site diverge do MySQL), indicadores do painel do
-faturamento (`indicadoresFat` por `Tipo`), tarefas (`listarTarefa`, `getTarefa`, `listarTipo`, `salvar`), cadastro da instituição e senha do Laudo Web (`instituicao-detail`, `instituicao-ajax.salvar` — salva o cadastro inteiro; o mapeamento campo a campo do corpo e a busca `autocomplete.instituicao` estão lá), lotes de bancada e os três fluxos de exportação CSV com todos os campos do formulário. Procure
+faturamento (`indicadoresFat` por `Tipo`), tarefas (`listarTarefa`, `getTarefa`, `listarTipo`, `salvar`), as 44 listas de Cadastro (`<cadastro>-ajax.listar`, contrato comum `{pesquisa, p, t, oc, oa}` → `{page, count, total, data}`) com os campos de cada uma, as listas de triagem/expedição/arquivo/estoque e os painéis de microscopia, ocorrências e rede, cadastro da instituição e senha do Laudo Web (`instituicao-detail`, `instituicao-ajax.salvar` — salva o cadastro inteiro; o mapeamento campo a campo do corpo e a busca `autocomplete.instituicao` estão lá), lotes de bancada e os três fluxos de exportação CSV com todos os campos do formulário. Procure
 a função lá (`grep -n '<funcao>' references/site-interno.md`) antes de montar a chamada.
 
 Funções que não estão na referência só têm nome (de `references/endpoints.json`, extraído dos

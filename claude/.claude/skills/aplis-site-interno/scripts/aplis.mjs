@@ -29,8 +29,8 @@ const ESPERA_APOS_RECUSA_MS = 10 * 60 * 1000;
 /** Texto maior que isto vai para arquivo em vez de inundar o contexto. */
 const LIMITE_TEXTO_STDOUT = 30_000;
 
-/** Caminhos confirmados (doc ou implementação de referência). Os demais: ver SKILL.md. */
-const CAMINHOS = {
+/** Caminhos confirmados (doc ou implementação de referência). Somados aos de references/caminhos.json. */
+const CAMINHOS_BASE = {
   'admissao-ajax': 'admissao',
   'paciente-ajax': 'cadastro',
   'paciente-detail': 'cadastro',
@@ -54,6 +54,14 @@ const CAMINHOS = {
   'tarefas-ajax': 'tarefas',
 };
 
+/** Áreas confirmadas em HAR (references/caminhos.json); as daqui de cima prevalecem. */
+const CAMINHOS = (() => {
+  const arq = path.join(DIR_SKILL, 'references', 'caminhos.json');
+  const extra = fs.existsSync(arq) ? JSON.parse(fs.readFileSync(arq, 'utf8')) : {};
+  delete extra._comentario;
+  return { ...extra, ...CAMINHOS_BASE };
+})();
+
 /** Infraestrutura do fornecedor, não dados do laboratório: nunca, nem com --permitir-gravacao. */
 const MODULOS_PROIBIDOS = new Set(['logsistema', 'baixabackup', 'autenticar', 'logoff']);
 
@@ -63,7 +71,7 @@ const PALAVRAS_GRAVACAO = new Set([
   'cancelar', 'liberar', 'inativar', 'reativar', 'girar', 'atualizar', 'atualiza', 'desbloquear',
   'entregar', 'receber', 'unificar', 'unificarpac', 'expurgo', 'alterar', 'recalcular', 'revogar',
   'associa', 'associar', 'baixa', 'concluir', 'importar', 'solicita', 'solicitar', 'exportar',
-  'imprimir', 'escanear', 'etiqueta', 'vencimento', 'jogar', 'conferir',
+  'imprimir', 'escanear', 'etiqueta', 'vencimento', 'jogar', 'conferir', 'ativar', 'copiar',
 ]);
 /** Gravam (ou não se sabe) mesmo sem palavra óbvia no nome. */
 const FUNCOES_GRAVACAO = new Set([
@@ -91,8 +99,10 @@ function resolverCaminho(modulo) {
   const area = CAMINHOS[limpo];
   if (!area) {
     throw new Error(
-      `Caminho de "${limpo}" desconhecido. Passe "area/${limpo}" (áreas vistas: admissao, cadastro, ` +
-        'faturamento, indicador, recursos, captura, citologia, histotecnica, imuno, mobile, tarefas, shared). ' +
+      `Caminho de "${limpo}" desconhecido. Passe "area/${limpo}" (áreas vistas: admissao, ajuda, arquivo, ` +
+        'atendimento, cadastro, captura, citologia, estoque, expedicao, faturamento, histotecnica, imuno, ' +
+        'indicador, insights, macroscopia, microscopia, mobile, ocorrencia, radar, recursos, rede, shared, ' +
+        'tarefas, triagem). "movimento" e "questionario" existem em duas áreas: passe a área. ' +
         'HTTP 404 = área errada.',
     );
   }
