@@ -1,0 +1,36 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/settings.json",
+  "agentMode": "auto",
+  "colorScheme": "dark",
+  "notifications": true,
+  "showTips": false,
+  "statusLine": {
+    "type": "command",
+    "command": "~/dotfiles/antigravity/statusline.sh",
+    "enabled": true,
+    "padding": 1,
+    "stack_with_default": false
+  },
+  "permissions": {
+    "allow": [
+      "command(git status)",
+      "command(git diff)",
+      "command(git log)",
+      "command(ls)",
+      "mcp(migrated-settings_context7/*)",
+      "mcp(context7/*)",
+      "mcp(migrated-settings_playwright/*)",
+      "mcp(playwright/*)",
+      "mcp(chrome-devtools/*)",
+      "mcp(chrome/*)"
+    ],
+    "deny": [
+      "command(rm -rf)",
+      "command(rm -fr)"
+    ],
+    "ask": [
+      "command(git push)",
+      "command(git reset --hard)"
+    ]
+  }
+}
