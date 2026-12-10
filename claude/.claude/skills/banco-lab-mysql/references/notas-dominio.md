@@ -26,6 +26,16 @@ correspondente: evita redescobrir (ou errar de novo) o que já foi validado.
   vir vazia, use `1 = 0` como condição em vez de gerar `IN ()`.
 - O banco atrasa a réplica em ~1 dia em relação ao apLIS ao vivo — não
   espere ver, por exemplo, lotes de faturamento abertos hoje.
+- Não é réplica (`SHOW REPLICA STATUS` vazio): é um dump completo restaurado
+  por cron às 04:00 (Brasília). O arquivo `lab_AAAAMMDD.7z` chega ao S3 por
+  volta das 02:55 e traz os dados até a NOITE ANTERIOR. Se o do dia atrasa, a
+  carga pega o de ontem e o banco fica 2 dias atrás sem alerta (a trava de
+  idade é de 36h). Caso de 18/11/2026: `lab_20261118` chegou às 12:38 e o
+  banco ficou com dado só até 16/11. Para saber até quando vai o dado, use o
+  MAX de colunas de data (`requisicao.DtaSolicitacao`), não o horário da carga.
+- `information_schema.TABLES.CREATE_TIME` aparece ~3h adiantado (servidor com
+  `system_time_zone` UTC e `time_zone` -03:00): carga real às 04:04 aparece
+  como 10:04. Não leia isso como "recarga no meio do dia".
 
 ## Tabelas centrais e como elas se conectam
 
@@ -179,7 +189,11 @@ só no nome da coluna.
 - `fatlote.Status` é traduzido pela tabela STLOT: `tabelacodigoitem` com
   `CodTabela = 'STLOT'` (`Codigo` vem como texto). Os códigos são
   1 Em Processamento, 2 Conciliação, 3 Faturado, 4 Recebido, 5 Cancelado,
-  6 Exportado TOTVS, 7 "Recebido - parcial " (com espaço no fim), 8 Prejuizo.
+  6 Exportado TOTVS, 7 "Recebido - parcial " (com espaço no fim), 8 Prejuizo,
+  e, criados em out/2026 (conferido em 2026-10-30): 9 Glosado, 10 Devolvido,
+  11 Cobrado, 12 NFe Emitida, 13 Aguardando Laudo, 14 Aguardando Data para Envio.
+  O flowlab mantém a lista fixa em `STLOT_LABELS` (bdLab.ts e types/index.ts):
+  código novo no apLIS precisa ser incluído lá.
   `tabelacodigoitem` também guarda outras tabelas de código do apLIS
   (procure pelo `CodTabela`).
 - O `statusFaturamento` do `requisicaoResultado` (API) é exatamente essa
@@ -225,3 +239,26 @@ só no nome da coluna.
     não conta). As 3 diferenças também são de horário.
   - Ou seja, na Pesquisa de Exames `1` pode significar só "entregue
     eletronicamente", sem ninguém ter aberto. A coluna também não diz quem viu.
+
+## Tarefas 34 e 37/44: protocolo de envio de guias ao Faturamento (conferido em 2026-11-12)
+
+- `tarefa.CodTarefaTipo = 34` ("Envio de autorização") é o **envio da guia ao
+  Faturamento**, e a 37 ("Recebido no Faturamento") / 44 ("… sem protocolo")
+  é o recebimento. As duas começaram juntas (34 em 19/08/2026, 37 em
+  20/08/2026), então antes disso não há esses marcos.
+- Conferido de set a nov/2026, na primeira 34 e na primeira 37 de cada
+  requisição (7.963 pares):
+  - em 99,3% dos pares, quem cria a 37 é o `IdDestinatario` da 34;
+  - em 99,9% dos pares, a 37 vem depois da 34 (1,9 dia em média);
+  - em 81% dos pares, a 34 é concluída até 5 minutos depois da criação da 37
+    (receber fecha o envio);
+  - 92% das requisições com 34 têm 37 ou 44.
+- Nenhum evento cria a 34 automaticamente (`evento.TarCodTipo`): ela é
+  lançada à mão. Os textos mais comuns são "ENVIADO", "Enviada" e "Segue a
+  guia".
+- `autusuario.CodSetor` quase nunca vem preenchido, então não dá para
+  identificar o setor do remetente pelo usuário.
+- `fatrequisicaostatus.DtaRecebido` preenchida com `VlrRecebido = 0` não é
+  pagamento. Desde jun/2026 são ~280 casos: 2/3 ainda "GLOSADO ainda SEM
+  RECURSO" (CodEventoFatur 6), alguns em recurso (7) e poucos "GLOSA TOTAL"
+  (27). Ou seja, é a data do retorno da operadora glosando tudo.
