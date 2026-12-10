@@ -6,7 +6,7 @@
   "showTips": false,
   "statusLine": {
     "type": "command",
-    "command": "~/dotfiles/antigravity/statusline.sh",
+    "command": "~/.gemini/antigravity-cli/statusline.sh",
     "enabled": true,
     "padding": 1,
     "stack_with_default": false
@@ -34,5 +34,10 @@
       "mcp(migrated-settings_playwright/browser_run_code_unsafe)",
       "mcp(playwright/browser_run_code_unsafe)"
     ]
-  }
+  },
+  "trustedWorkspaces": [
+    "/home/erudhir101",
+    "/home/erudhir101/projects/flowlis",
+    "/home/erudhir101/projects/flowlab"
+  ]
 }
