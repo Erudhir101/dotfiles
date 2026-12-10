@@ -16,15 +16,32 @@
     "ask": [
       "Bash(git push*)",
       "Bash(git reset --hard*)"
-    ]
+    ],
+    "defaultMode": "auto"
   },
-  "statusLine": {
-    "type": "command",
-    "command": "bash ~/.claude/statusline.sh"
+  "model": "opus",
+  "skillOverrides": {
+    "architecture": "off",
+    "coding-standards": "off",
+    "docker": "off",
+    "supabase": "off",
+    "tiss-validacao-x4": "off",
+    "umami": "off",
+    "umami-map": "off"
   },
   "enabledPlugins": {
     "mattpocock-skills@claude-plugins-official": true,
-    "skill-creator@claude-plugins-official": true
+    "skill-creator@claude-plugins-official": false,
+    "topic-colors@my-mods": true,
+    "status-band@my-mods": true
+  },
+  "extraKnownMarketplaces": {
+    "my-mods": {
+      "source": {
+        "source": "directory",
+        "path": "/home/erudhir101/.claude/my-mods"
+      }
+    }
   },
   "autoMemoryEnabled": false,
   "theme": "dark",

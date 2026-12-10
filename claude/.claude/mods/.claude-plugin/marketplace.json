@@ -1,0 +1,8 @@
+{
+  "name": "my-mods",
+  "owner": { "name": "erudhir101" },
+  "plugins": [
+    { "name": "status-band", "source": "./status-band", "description": "Catppuccin status band above the prompt." },
+    { "name": "topic-colors", "source": "./topic-colors", "description": "Highlights questions and warnings in replies." }
+  ]
+}
